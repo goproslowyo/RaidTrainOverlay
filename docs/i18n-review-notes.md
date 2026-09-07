@@ -45,6 +45,54 @@ English's leading `{n}`.
 inherit the `es` row above. Confirm the neutral wording works for your region —
 if it does not, that is a new override, not an edit to `es`.
 
+## All locales — the Turn-rule keys (**high**)
+
+Added with the Configurator's Turn-rule fields (v0.13.0): `turnRuleLabel`,
+`turnRuleMine`, `turnRuleAny`, `turnRuleMineHint`, `turnRuleAnyHint`,
+`leadLabel`, `leadAria`, `leadOnTime`, `leadMinutes`, `leadHours`. **Fresh
+machine translations with no back-translation or critic pass behind them** —
+the same standing as the `endedOne`/`endedMany` block above.
+
+They all turn on one word: the English **turn**, in the sense of *your own go*
+(CONTEXT.md's **Turn** — the streamer's own stretch of the event, which may span
+several RaidPal slots). The trap is translating it as **slot**, RaidPal's
+booking row, which every catalog already uses for a different idea
+(`openslotsField`, `slotsFilled`, `openHint2`). German shipped with exactly that
+collision and was corrected before release — `Genau zu meinem Slot` became
+`Genau wenn ich dran bin` — so treat this as a demonstrated failure mode rather
+than a hypothetical one.
+
+What to confirm for your locale: the word below reads as *"when it's my go"* and
+is **not** the same word your catalog uses for a bookable slot.
+
+| Locale | `leadOnTime` | its word for a bookable slot | distinct? |
+|---|---|---|---|
+| `es` | `Justo en mi turno` | `Huecos libres` | yes |
+| `pt-BR` | `Exatamente na minha vez` | `Vagas livres` | yes |
+| `it` | `Esattamente al mio turno` | `Posti liberi` | yes |
+| `de` | `Genau wenn ich dran bin` | `Freie Slots` | yes (after the fix) |
+| `nl` | `Precies op mijn beurt` | `Vrije plekken` | yes |
+| `da` | `Præcis på min tur` | `Ledige pladser` | yes |
+| `lt` | `Tiksliai per mano eilę` | `Laisvos vietos` | yes |
+| `fr` | `Pile à mon tour` | `Créneaux libres` | yes |
+
+Also worth a native eye:
+
+- **high** `turnRuleMineHint` — it has to land as a *reassurance* ("empty is
+  correct, not broken"), because the whole reason these fields exist is that a
+  blank overlay was being read as a bug. If it reads as a warning or an error,
+  it has failed.
+- **med** `leadMinutes` / `leadHours` — `{mins}`/`{hours}` are bare numbers, so
+  the abbreviation and any spacing are the translation. Confirm `30 min before`
+  and `2h before` use your language's normal short forms, and that word order
+  puts the number where a reader expects it (`lt` and several others front the
+  preposition instead).
+- **low** `turnRuleMine` / `turnRuleAny` — segmented-button captions sharing one
+  row; they are not length-budgeted, but a very long pair will wrap.
+
+**es-ES / es-MX reviewers:** not overridden regionally — both inherit the `es`
+row above.
+
 ## Spanish (`es`)
 
 - **high** `status.lead` — EN CABEZA replaces GUIA
