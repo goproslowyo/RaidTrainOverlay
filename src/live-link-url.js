@@ -173,6 +173,13 @@ export function buildLiveLink(library, store, login, when = {}) {
   for (const knob of ['uppos', 'upop', 'upcycle', 'upscroll', 'upstyle', 'upgap']) {
     if (prefs[knob] != null) cardKnobs[knob] = prefs[knob];
   }
+  // Turn-aware selection's knobs travel the same way, and for the same reason:
+  // a Profile that never touched them emits nothing and gets the Overlay's own
+  // defaults. They are NOT card knobs — they decide whether a Train takes the
+  // Stage at all — so they are named here rather than folded into the loop.
+  const turnKnobs = {};
+  if (prefs.wholetrain != null) turnKnobs.wholetrain = prefs.wholetrain;
+  if (prefs.lead != null) turnKnobs.lead = prefs.lead;
   return {
     query: buildOverlayQuery({
       ...baseSettings(library, store, login),
@@ -180,6 +187,7 @@ export function buildLiveLink(library, store, login, when = {}) {
       trains: blob,
       upcoming: prefs.upcoming ?? '',
       ...cardKnobs,
+      ...turnKnobs,
       spotlight: (profile.spotlight ?? []).join(','),
     }),
     trainCount,

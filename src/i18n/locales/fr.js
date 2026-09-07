@@ -140,6 +140,26 @@ export default {
   'configurator.tzPlaceholder': 'PT, ET, GMT',
   'configurator.tzHint': 'Jusqu’à 3 fuseaux pour afficher des heures absolues au lieu de « dans 2h ». Laisse vide pour des heures relatives.<br>\n            Connus : <code>PT MT CT ET GMT UTC CET BST JST AEST</code> (ou tout nom IANA).',
 
+  'configurator.turnRuleLabel': 'Afficher le train',
+
+  'configurator.turnRuleMine': "Quand c'est mon tour",
+
+  'configurator.turnRuleAny': "Dès qu'un train roule",
+
+  'configurator.turnRuleMineHint': "C'est ton propre tour qui fait arriver le train. Avant et après, cette source n'affiche rien.",
+
+  'configurator.turnRuleAnyHint': "N'importe quel train où tu joues occupe l'écran pendant tout son trajet, même quand c'est quelqu'un d'autre qui mixe.",
+
+  'configurator.leadLabel': 'Le faire arriver plus tôt',
+
+  'configurator.leadAria': 'Combien de temps avant ton tour le train arrive',
+
+  'configurator.leadOnTime': 'Pile à mon tour',
+
+  'configurator.leadMinutes': '{mins} min avant',
+
+  'configurator.leadHours': '{hours} h avant',
+
   'configurator.obsTitle': 'Ajouter ceci à OBS',
   'configurator.obs1': '<strong>Copie l’URL de ton overlay</strong> avec le bouton Copier ci-dessus.',
   'configurator.obs2': 'Dans OBS, sous <strong>Sources</strong>, clique sur <strong>+</strong> et choisis <strong>Navigateur web</strong>. Nomme-la (par ex. « Raid Train »).',

@@ -257,9 +257,35 @@ test('one place writes a URL row, so its Preview anchor cannot lag its box', () 
 
   // Both in-place edit paths refresh BOTH rows: the upcoming-trains URL is the
   // Live Link with ?uponly=1 riding along, so every edit moves both.
-  for (const name of ['refreshSimpleChrome', 'writeUpcomingPref']) {
+  for (const name of ['refreshSimpleChrome', 'writeLiveLinkPref']) {
     const path = body(name);
     assert.match(path, /setUrlRow\('ll-url', liveLinkUrl\(\)\)/, `${name} refreshes the Live Link row`);
     assert.match(path, /setUrlRow\('ll-uponly-url', upOnlyUrl\(\)\)/, `${name} refreshes the upcoming-trains row`);
   }
+});
+
+// Turn-aware selection's two knobs (#issue: they were URL-only and invisible in
+// the Configurator, which is how a streamer waiting on a live train read an
+// empty Stage as a broken Overlay). Defaults stay absent so the copy-once URL
+// stays lean, and so links built before the fields existed do not change.
+test('the Turn rule and its lead ride the Live Link, and only on non-default values', () => {
+  const plain = buildOverlayQuery({ user: 'lavelleofficial' });
+  assert.ok(!plain.includes('wholetrain'), 'following the Turn is the default, so it says nothing');
+  assert.ok(!plain.includes('lead'), 'T-60 is the default, so it says nothing');
+
+  const any = buildOverlayQuery({ user: 'lavelleofficial', wholetrain: true });
+  assert.ok(any.includes('wholetrain=1'), 'opting out of the Turn rule is emitted');
+
+  const early = buildOverlayQuery({ user: 'lavelleofficial', lead: '180' });
+  assert.ok(early.includes('lead=180'));
+
+  // 0 is a real value — the Train appears exactly on the Turn — not an absence.
+  assert.ok(buildOverlayQuery({ user: 'lavelleofficial', lead: '0' }).includes('lead=0'));
+  assert.ok(!buildOverlayQuery({ user: 'lavelleofficial', lead: '60' }).includes('lead'));
+});
+
+test('neither Turn knob rides a link that has no Turn to follow', () => {
+  const q = buildOverlayQuery({ source: 'event', event: 'trainwreck-lucky-13', wholetrain: true, lead: '180' });
+  assert.ok(!q.includes('wholetrain'), 'a One-off link shows one Event whoever is on it');
+  assert.ok(!q.includes('lead'), 'nothing else knows which train the streamer is on');
 });

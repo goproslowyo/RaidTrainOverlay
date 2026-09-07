@@ -6,6 +6,27 @@ All notable changes to RaidTrainOverlay are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- **The two knobs that decide whether a train appears at all are now in the
+  Configurator.** `lead` and `wholetrain` shipped in v0.12.0 as URL-only
+  parameters, documented in one README table row and nowhere else. That was a
+  deliberate call — `config.js` argued a settings pane would have to carry a
+  sentence of explanation for everyone to serve a few — and it was the wrong
+  one. A streamer whose **Turn** was hours away on an already-running train saw
+  an empty **Stage** and read it as a broken source, which is exactly what an
+  empty Stage looks like. The Live Link panel now asks the question directly:
+  *Put the train on screen* — when it's my turn, or whenever a train's running —
+  with *Bring it in early* as a dependent lead, greyed out when there is no Turn
+  for it to be early relative to. Defaults are unchanged (**Turn**-aware, T-60),
+  and neither knob is emitted at its default, so existing links are byte-identical.
+
+### Fixed
+- **A hand-tuned `lead=` no longer vanishes when a Live Link is regenerated.**
+  The Configurator builds its links from form state, so a parameter with no
+  field was silently dropped the next time a streamer copied their link — the
+  hazard `config.js` had already flagged against the day it bit someone. Giving
+  both knobs fields closes it.
+
 ## [0.12.1] - 2026-08-12
 
 ### Fixed

@@ -157,6 +157,20 @@ export default {
   'configurator.tzPlaceholder': 'PT, ET, GMT',
   'configurator.tzHint': 'Up to 3 zones to show absolute times instead of "in 2h". Leave blank for relative times.<br>\n            Known: <code>PT MT CT ET GMT UTC CET BST JST AEST</code> (or any IANA name).',
 
+  // Turn-aware selection. The Overlay follows the streamer's own Turn, so a
+  // live train they are not yet playing shows nothing — surfaced here because
+  // an empty Stage is indistinguishable from a broken source.
+  'configurator.turnRuleLabel': 'Put the train on screen',
+  'configurator.turnRuleMine': "When it's my turn",
+  'configurator.turnRuleAny': "Whenever a train's running",
+  'configurator.turnRuleMineHint': 'Your own turn is what brings the train in. Before and after it, this source shows nothing.',
+  'configurator.turnRuleAnyHint': "Any train you're on holds the screen for its whole run, even while someone else is playing.",
+  'configurator.leadLabel': 'Bring it in early',
+  'configurator.leadAria': 'How far ahead of your turn the train arrives',
+  'configurator.leadOnTime': 'Exactly on my turn',
+  'configurator.leadMinutes': '{mins} min before',
+  'configurator.leadHours': '{hours}h before',
+
   'configurator.obsTitle': 'Add this to OBS',
   'configurator.obs1': '<strong>Copy your overlay URL</strong> with the Copy button above.',
   'configurator.obs2': 'In OBS, under <strong>Sources</strong> click <strong>+</strong> and choose <strong>Browser</strong>. Name it (e.g. "Raid Train").',

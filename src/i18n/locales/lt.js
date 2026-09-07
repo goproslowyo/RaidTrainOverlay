@@ -154,6 +154,26 @@ export default {
   'configurator.tzPlaceholder': 'PT, ET, GMT',
   'configurator.tzHint': 'Iki 3 zonų, kad būtų rodomi tikslūs laikai vietoj „po 2h“. Palik tuščią, kad būtų rodomi santykiniai laikai.<br>\n            Žinomos: <code>PT MT CT ET GMT UTC CET BST JST AEST</code> (arba bet koks IANA pavadinimas).',
 
+  'configurator.turnRuleLabel': 'Rodyti traukinį',
+
+  'configurator.turnRuleMine': 'Kai ateina mano eilė',
+
+  'configurator.turnRuleAny': 'Kai tik važiuoja traukinys',
+
+  'configurator.turnRuleMineHint': 'Traukinį atveda tavo paties eilė. Prieš ją ir po jos šis šaltinis nieko nerodo.',
+
+  'configurator.turnRuleAnyHint': 'Bet kuris traukinys, kuriame esi, lieka ekrane visą kelionę — net kai groja kas nors kitas.',
+
+  'configurator.leadLabel': 'Atvesti anksčiau',
+
+  'configurator.leadAria': 'Kiek anksčiau už tavo eilę atvyksta traukinys',
+
+  'configurator.leadOnTime': 'Tiksliai per mano eilę',
+
+  'configurator.leadMinutes': 'prieš {mins} min.',
+
+  'configurator.leadHours': 'prieš {hours} val.',
+
   'configurator.obsTitle': 'Pridėk tai į OBS',
   'configurator.obs1': '<strong>Nukopijuok savo perdangos URL</strong> viršuje esančiu mygtuku Kopijuoti.',
   'configurator.obs2': 'OBS skiltyje <strong>Šaltiniai</strong> spustelėk <strong>+</strong> ir pasirink <strong>Naršyklė</strong>. Pavadink jį (pvz., „Raid Train“).',

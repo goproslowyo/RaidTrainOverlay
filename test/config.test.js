@@ -492,3 +492,27 @@ test('upgap serializes only as the opt-out', () => {
   const off = serializeConfig(parseConfig('?user=goproflowyo&upgap=0'));
   assert.ok(off.includes('upgap=0'));
 });
+
+// The papercut this pair of fields was added to close: the Configurator builds
+// its links from form state, so a knob with no field was silently dropped the
+// next time a streamer regenerated their Live Link. Idempotence under
+// serialize∘parse is what makes a copied link survive the round trip.
+test('lead and wholetrain survive serialize∘parse, and lead is clamped not dropped', () => {
+  const round = (q) => parseConfig(serializeConfig(parseConfig(q)));
+
+  assert.equal(round('?user=lavelleofficial&lead=180').lead, 180);
+  assert.equal(round('?user=lavelleofficial&wholetrain=1').wholetrain, true);
+  // 0 is a real answer — the Train arrives exactly on the Turn — and must not
+  // be mistaken for "unset" and quietly restored to the T-60 default.
+  assert.equal(round('?user=lavelleofficial&lead=0').lead, 0);
+
+  // Out-of-range and garbage fall back to the default rather than breaking the
+  // Overlay, and the default is not emitted at all.
+  assert.equal(parseConfig('?user=x&lead=9999').lead, 60);
+  assert.equal(parseConfig('?user=x&lead=abc').lead, 60);
+  assert.ok(!serializeConfig(parseConfig('?user=x&lead=60')).includes('lead'));
+
+  // Neither knob means anything without a Turn to follow.
+  assert.ok(!serializeConfig(parseConfig('?event=foo&lead=180&wholetrain=1')).includes('lead'));
+  assert.ok(!serializeConfig(parseConfig('?event=foo&wholetrain=1')).includes('wholetrain'));
+});

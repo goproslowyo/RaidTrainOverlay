@@ -323,3 +323,20 @@ test('a Config pointing at a DIFFERENT Preset diffs against the base, not agains
   assert.deepEqual(map['lucky-13'].overrides, { theme: 'departures', mode: 'marquee' });
   assert.notEqual(presetId, second.id);
 });
+
+test('the Turn rule and its lead ride the Live Link from stored prefs', () => {
+  const { library, store } = fixture();
+  const s = setLiveLinkPrefs(store, 'gostreamcore', { wholetrain: true, lead: '180' });
+  const config = parseConfig(buildLiveLinkQuery(library, s, 'gostreamcore'));
+  assert.equal(config.wholetrain, true);
+  assert.equal(config.lead, 180);
+
+  // Unset prefs say nothing, so a Profile that never touched the field keeps
+  // the Overlay's own defaults — Turn-aware at T-60.
+  const bare = new URLSearchParams(buildLiveLinkQuery(library, store, 'gostreamcore'));
+  assert.ok(!bare.has('wholetrain') && !bare.has('lead'));
+
+  // lead=0 is a real answer and must survive: the Train arrives on the Turn.
+  const onTheDot = setLiveLinkPrefs(store, 'gostreamcore', { lead: '0' });
+  assert.equal(parseConfig(buildLiveLinkQuery(library, onTheDot, 'gostreamcore')).lead, 0);
+});
