@@ -146,7 +146,9 @@ export default {
 
   'configurator.turnRuleAny': "Dès qu'un train roule",
 
-  'configurator.turnRuleMineHint': "C'est ton propre tour qui fait arriver le train. Avant et après, cette source n'affiche rien.",
+  'configurator.turnRuleMineHint': "Le train arrive {lead} avant le début de ton tour. Jusque-là, cette source n'affiche rien.",
+
+  'configurator.turnRuleMineHintOnTime': "Le train arrive pile au début de ton tour. Jusque-là, cette source n'affiche rien.",
 
   'configurator.turnRuleAnyHint': "N'importe quel train où tu joues occupe l'écran pendant tout son trajet, même quand c'est quelqu'un d'autre qui mixe.",
 
@@ -154,11 +156,11 @@ export default {
 
   'configurator.leadAria': 'Combien de temps avant ton tour le train arrive',
 
-  'configurator.leadOnTime': 'Pile à mon tour',
+  'configurator.leadOnTime': 'À mon tour',
 
-  'configurator.leadMinutes': '{mins} min avant',
+  'configurator.leadMinutes': '{mins} min',
 
-  'configurator.leadHours': '{hours} h avant',
+  'configurator.leadHours': '{hours} h',
 
   'configurator.obsTitle': 'Ajouter ceci à OBS',
   'configurator.obs1': '<strong>Copie l’URL de ton overlay</strong> avec le bouton Copier ci-dessus.',

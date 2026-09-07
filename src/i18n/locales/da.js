@@ -146,7 +146,9 @@ export default {
 
   'configurator.turnRuleAny': 'Når som helst et tog kører',
 
-  'configurator.turnRuleMineHint': 'Det er din egen tur, der henter toget ind. Før og efter viser denne kilde ingenting.',
+  'configurator.turnRuleMineHint': 'Toget kommer {lead}, før din tur starter. Indtil da viser denne kilde ingenting.',
+
+  'configurator.turnRuleMineHintOnTime': 'Toget kommer præcis, når din tur starter. Indtil da viser denne kilde ingenting.',
 
   'configurator.turnRuleAnyHint': 'Ethvert tog, du er med på, bliver på skærmen hele turen — også mens en anden spiller.',
 
@@ -154,11 +156,11 @@ export default {
 
   'configurator.leadAria': 'Hvor lang tid før din tur toget ankommer',
 
-  'configurator.leadOnTime': 'Præcis på min tur',
+  'configurator.leadOnTime': 'På min tur',
 
-  'configurator.leadMinutes': '{mins} min. før',
+  'configurator.leadMinutes': '{mins} min.',
 
-  'configurator.leadHours': '{hours} t. før',
+  'configurator.leadHours': '{hours} t.',
 
   'configurator.obsTitle': 'Tilføj dette til OBS',
   'configurator.obs1': '<strong>Kopiér din overlay-URL</strong> med Kopiér-knappen ovenfor.',

@@ -146,7 +146,9 @@ export default {
 
   'configurator.turnRuleAny': 'Zodra er een trein rijdt',
 
-  'configurator.turnRuleMineHint': 'Je eigen beurt haalt de trein in beeld. Ervoor en erna laat deze bron niets zien.',
+  'configurator.turnRuleMineHint': 'De trein komt {lead} voordat je beurt begint. Tot dan laat deze bron niets zien.',
+
+  'configurator.turnRuleMineHintOnTime': 'De trein komt precies wanneer je beurt begint. Tot dan laat deze bron niets zien.',
 
   'configurator.turnRuleAnyHint': 'Elke trein waar je op staat blijft de hele rit in beeld, ook terwijl iemand anders draait.',
 
@@ -154,11 +156,11 @@ export default {
 
   'configurator.leadAria': 'Hoe lang voor je beurt de trein aankomt',
 
-  'configurator.leadOnTime': 'Precies op mijn beurt',
+  'configurator.leadOnTime': 'Op mijn beurt',
 
-  'configurator.leadMinutes': '{mins} min ervoor',
+  'configurator.leadMinutes': '{mins} min',
 
-  'configurator.leadHours': '{hours} uur ervoor',
+  'configurator.leadHours': '{hours} uur',
 
   'configurator.obsTitle': 'Voeg dit toe aan OBS',
   'configurator.obs1': '<strong>Kopieer je overlay-URL</strong> met de knop Kopiëren hierboven.',

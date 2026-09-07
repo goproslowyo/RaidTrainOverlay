@@ -1932,6 +1932,21 @@
       : t('configurator.leadMinutes', { mins });
   }
   /**
+   * The hint under the Turn rule, in the "my turn" position — it names the lead
+   * the streamer actually picked rather than making them infer it from the
+   * dropdown, which is the whole reason these fields exist. Zero takes its own
+   * sentence: "in 0 min before your turn starts" is not a thing anyone says.
+   *
+   * The Stage emptying when a Turn ENDS is deliberately unsaid. A streamer at
+   * the end of their slot raids out and stops streaming, so nobody is looking
+   * at the source then; the case that confused people is the silence BEFORE.
+   */
+  function leadHint(mins) {
+    return mins === '0'
+      ? te('configurator.turnRuleMineHintOnTime')
+      : t('configurator.turnRuleMineHint', { lead: `<b>${esc(leadStepLabel(mins))}</b>` });
+  }
+  /**
    * The Turn rule and its lead, as one block. They are one question — what puts
    * a Train on the Stage — so the lead is a dependent control rather than a
    * second setting: opting out of the Turn rule leaves nothing for it to be
@@ -1953,7 +1968,7 @@
         <span class="cap dim"${mine ? '' : ' style="opacity:.5"'}>${te('configurator.leadLabel')}</span>
         <select id="ll-lead"${dis} style="max-width:190px" aria-label="${te('configurator.leadAria')}">${options}</select>
       </div>
-      <span class="fhint">${te(mine ? 'configurator.turnRuleMineHint' : 'configurator.turnRuleAnyHint')}</span>
+      <span class="fhint">${mine ? leadHint(v.lead) : te('configurator.turnRuleAnyHint')}</span>
     </div>`;
   }
   /** A horizon key ('3', '2w', …) → the trains it reaches, via the REAL grammar. */

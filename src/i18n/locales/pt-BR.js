@@ -156,7 +156,9 @@ export default {
 
   'configurator.turnRuleAny': 'Sempre que houver um trem rodando',
 
-  'configurator.turnRuleMineHint': 'A sua vez é o que traz o trem. Antes e depois dela, esta fonte não mostra nada.',
+  'configurator.turnRuleMineHint': 'O trem chega {lead} antes de a sua vez começar. Até lá, esta fonte não mostra nada.',
+
+  'configurator.turnRuleMineHintOnTime': 'O trem chega exatamente quando a sua vez começa. Até lá, esta fonte não mostra nada.',
 
   'configurator.turnRuleAnyHint': 'Qualquer trem em que você esteja ocupa a tela durante todo o percurso, mesmo enquanto outra pessoa toca.',
 
@@ -164,11 +166,11 @@ export default {
 
   'configurator.leadAria': 'Com quanta antecedência o trem chega antes da sua vez',
 
-  'configurator.leadOnTime': 'Exatamente na minha vez',
+  'configurator.leadOnTime': 'Na minha vez',
 
-  'configurator.leadMinutes': '{mins} min antes',
+  'configurator.leadMinutes': '{mins} min',
 
-  'configurator.leadHours': '{hours} h antes',
+  'configurator.leadHours': '{hours} h',
 
   'configurator.obsTitle': 'Adicione isto ao OBS',
   'configurator.obs1': '<strong>Copie a URL do seu overlay</strong> com o botão Copiar acima.',

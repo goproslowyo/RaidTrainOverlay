@@ -67,21 +67,33 @@ is **not** the same word your catalog uses for a bookable slot.
 
 | Locale | `leadOnTime` | its word for a bookable slot | distinct? |
 |---|---|---|---|
-| `es` | `Justo en mi turno` | `Huecos libres` | yes |
-| `pt-BR` | `Exatamente na minha vez` | `Vagas livres` | yes |
-| `it` | `Esattamente al mio turno` | `Posti liberi` | yes |
-| `de` | `Genau wenn ich dran bin` | `Freie Slots` | yes (after the fix) |
-| `nl` | `Precies op mijn beurt` | `Vrije plekken` | yes |
-| `da` | `Præcis på min tur` | `Ledige pladser` | yes |
-| `lt` | `Tiksliai per mano eilę` | `Laisvos vietos` | yes |
-| `fr` | `Pile à mon tour` | `Créneaux libres` | yes |
+| `es` | `En mi turno` | `Huecos libres` | yes |
+| `pt-BR` | `Na minha vez` | `Vagas livres` | yes |
+| `it` | `Al mio turno` | `Posti liberi` | yes |
+| `de` | `Wenn ich dran bin` | `Freie Slots` | yes (after the fix) |
+| `nl` | `Op mijn beurt` | `Vrije plekken` | yes |
+| `da` | `På min tur` | `Ledige pladser` | yes |
+| `lt` | `Per mano eilę` | `Laisvos vietos` | yes |
+| `fr` | `À mon tour` | `Créneaux libres` | yes |
 
 Also worth a native eye:
 
 - **high** `turnRuleMineHint` — it has to land as a *reassurance* ("empty is
   correct, not broken"), because the whole reason these fields exist is that a
   blank overlay was being read as a bug. If it reads as a warning or an error,
-  it has failed.
+  it has failed. It takes a `{lead}` token holding an already-formatted,
+  already-bolded duration (`30 min`, `3h`) — place it, never translate it, and
+  make sure the sentence still parses around a bold fragment. Languages that
+  put the duration elsewhere than English should move the token, not reword it.
+- **high** `turnRuleMineHintOnTime` — the same sentence for a zero lead, with no
+  token. It exists because splicing "0 min" into the sentence above produces
+  nonsense in every language; confirm yours reads as *"arrives exactly as your
+  turn starts"* and not as *"arrives at no notice"*.
+- **med** `leadOnTime` / `leadMinutes` / `leadHours` — these are bare durations
+  in the dropdown (`On my turn`, `30 min`, `3h`), and the last two are ALSO
+  spliced into `turnRuleMineHint`. Confirm each reads naturally in both places:
+  standing alone in a select, and in the middle of "the train rolls in ___
+  before your turn starts".
 - **med** `leadMinutes` / `leadHours` — `{mins}`/`{hours}` are bare numbers, so
   the abbreviation and any spacing are the translation. Confirm `30 min before`
   and `2h before` use your language's normal short forms, and that word order

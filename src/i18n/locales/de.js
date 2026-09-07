@@ -146,7 +146,9 @@ export default {
 
   'configurator.turnRuleAny': 'Sobald ein Zug fährt',
 
-  'configurator.turnRuleMineHint': 'Der Zug kommt ins Bild, wenn du dran bist. Davor und danach zeigt diese Quelle nichts an.',
+  'configurator.turnRuleMineHint': 'Der Zug kommt {lead}, bevor du dran bist. Bis dahin zeigt diese Quelle nichts an.',
+
+  'configurator.turnRuleMineHintOnTime': 'Der Zug kommt genau dann, wenn du dran bist. Bis dahin zeigt diese Quelle nichts an.',
 
   'configurator.turnRuleAnyHint': 'Jeder Zug, bei dem du dabei bist, bleibt die ganze Fahrt über im Bild – auch wenn gerade jemand anderes auflegt.',
 
@@ -154,11 +156,11 @@ export default {
 
   'configurator.leadAria': 'Wie lange bevor du dran bist der Zug ankommt',
 
-  'configurator.leadOnTime': 'Genau wenn ich dran bin',
+  'configurator.leadOnTime': 'Wenn ich dran bin',
 
-  'configurator.leadMinutes': '{mins} Min. vorher',
+  'configurator.leadMinutes': '{mins} Min.',
 
-  'configurator.leadHours': '{hours} Std. vorher',
+  'configurator.leadHours': '{hours} Std.',
 
   'configurator.obsTitle': 'In OBS einfügen',
   'configurator.obs1': '<strong>Kopier deine Overlay-URL</strong> mit dem Kopieren-Button oben.',

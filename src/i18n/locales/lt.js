@@ -160,7 +160,9 @@ export default {
 
   'configurator.turnRuleAny': 'Kai tik važiuoja traukinys',
 
-  'configurator.turnRuleMineHint': 'Traukinį atveda tavo paties eilė. Prieš ją ir po jos šis šaltinis nieko nerodo.',
+  'configurator.turnRuleMineHint': 'Traukinys atvyksta {lead} prieš prasidedant tavo eilei. Iki tol šis šaltinis nieko nerodo.',
+
+  'configurator.turnRuleMineHintOnTime': 'Traukinys atvyksta lygiai tada, kai prasideda tavo eilė. Iki tol šis šaltinis nieko nerodo.',
 
   'configurator.turnRuleAnyHint': 'Bet kuris traukinys, kuriame esi, lieka ekrane visą kelionę — net kai groja kas nors kitas.',
 
@@ -168,11 +170,11 @@ export default {
 
   'configurator.leadAria': 'Kiek anksčiau už tavo eilę atvyksta traukinys',
 
-  'configurator.leadOnTime': 'Tiksliai per mano eilę',
+  'configurator.leadOnTime': 'Per mano eilę',
 
-  'configurator.leadMinutes': 'prieš {mins} min.',
+  'configurator.leadMinutes': '{mins} min.',
 
-  'configurator.leadHours': 'prieš {hours} val.',
+  'configurator.leadHours': '{hours} val.',
 
   'configurator.obsTitle': 'Pridėk tai į OBS',
   'configurator.obs1': '<strong>Nukopijuok savo perdangos URL</strong> viršuje esančiu mygtuku Kopijuoti.',

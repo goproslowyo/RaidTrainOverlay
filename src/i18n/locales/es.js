@@ -154,7 +154,9 @@ export default {
 
   'configurator.turnRuleAny': 'Cuando haya un tren en marcha',
 
-  'configurator.turnRuleMineHint': 'Tu propio turno es lo que hace llegar el tren. Antes y después, esta fuente no muestra nada.',
+  'configurator.turnRuleMineHint': 'El tren llega {lead} antes de que empiece tu turno. Hasta entonces, esta fuente no muestra nada.',
+
+  'configurator.turnRuleMineHintOnTime': 'El tren llega justo cuando empieza tu turno. Hasta entonces, esta fuente no muestra nada.',
 
   'configurator.turnRuleAnyHint': 'Cualquier tren en el que estés ocupa la pantalla durante todo su recorrido, incluso mientras toca otra persona.',
 
@@ -162,11 +164,11 @@ export default {
 
   'configurator.leadAria': 'Cuánto antes de tu turno llega el tren',
 
-  'configurator.leadOnTime': 'Justo en mi turno',
+  'configurator.leadOnTime': 'En mi turno',
 
-  'configurator.leadMinutes': '{mins} min antes',
+  'configurator.leadMinutes': '{mins} min',
 
-  'configurator.leadHours': '{hours} h antes',
+  'configurator.leadHours': '{hours} h',
 
   'configurator.obsTitle': 'Agrega esto a OBS',
   'configurator.obs1': '<strong>Copia la URL de tu overlay</strong> con el botón Copiar de arriba.',
