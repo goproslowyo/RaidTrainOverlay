@@ -83,6 +83,16 @@ export function buildOverlayQuery(formState = {}) {
     // emitted — the third position of "when the card appears" is the absence
     // of this param, not a value.
     if (String(formState.upgap) === '0') params.set('upgap', '0');
+    // Turn-aware selection's two knobs. Both are Live-Link-only because nothing
+    // else knows which train the streamer is on, and both emit only on their
+    // non-default value so a link built today matches one built before the
+    // fields existed. `lead` is compared numerically: 0 is a real answer (the
+    // Train arrives exactly on the Turn), not an absence.
+    if (formState.wholetrain) params.set('wholetrain', '1');
+    const lead = formState.lead;
+    if (lead != null && String(lead).trim() !== '' && Number(lead) !== 60) {
+      params.set('lead', String(Number(lead)));
+    }
     for (const key of ['upop', 'upcycle', 'upscroll']) {
       const value = formState[key];
       if (value != null && String(value).trim() !== '') params.set(key, String(value));

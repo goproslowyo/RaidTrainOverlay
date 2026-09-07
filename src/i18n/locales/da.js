@@ -140,6 +140,26 @@ export default {
   'configurator.tzPlaceholder': 'PT, ET, GMT',
   'configurator.tzHint': 'Op til 3 zoner, der viser absolutte tider i stedet for "om 2t". Lad feltet være tomt for relative tider.<br>\n            Kendte: <code>PT MT CT ET GMT UTC CET BST JST AEST</code> (eller et hvilket som helst IANA-navn).',
 
+  'configurator.turnRuleLabel': 'Vis toget',
+
+  'configurator.turnRuleMine': 'Når det er min tur',
+
+  'configurator.turnRuleAny': 'Når som helst et tog kører',
+
+  'configurator.turnRuleMineHint': 'Det er din egen tur, der henter toget ind. Før og efter viser denne kilde ingenting.',
+
+  'configurator.turnRuleAnyHint': 'Ethvert tog, du er med på, bliver på skærmen hele turen — også mens en anden spiller.',
+
+  'configurator.leadLabel': 'Hent det ind tidligere',
+
+  'configurator.leadAria': 'Hvor lang tid før din tur toget ankommer',
+
+  'configurator.leadOnTime': 'Præcis på min tur',
+
+  'configurator.leadMinutes': '{mins} min. før',
+
+  'configurator.leadHours': '{hours} t. før',
+
   'configurator.obsTitle': 'Tilføj dette til OBS',
   'configurator.obs1': '<strong>Kopiér din overlay-URL</strong> med Kopiér-knappen ovenfor.',
   'configurator.obs2': 'I OBS, under <strong>Kilder</strong>, klik på <strong>+</strong> og vælg <strong>Browser</strong>. Navngiv den (f.eks. "Raid Train").',

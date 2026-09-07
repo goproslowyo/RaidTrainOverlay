@@ -150,6 +150,26 @@ export default {
   'configurator.tzPlaceholder': 'PT, ET, GMT',
   'configurator.tzHint': 'Até 3 fusos para mostrar horários absolutos em vez de "em 2h". Deixe em branco para horários relativos.<br>\n            Conhecidos: <code>PT MT CT ET GMT UTC CET BST JST AEST</code> (ou qualquer nome IANA).',
 
+  'configurator.turnRuleLabel': 'Mostrar o trem',
+
+  'configurator.turnRuleMine': 'Quando for a minha vez',
+
+  'configurator.turnRuleAny': 'Sempre que houver um trem rodando',
+
+  'configurator.turnRuleMineHint': 'A sua vez é o que traz o trem. Antes e depois dela, esta fonte não mostra nada.',
+
+  'configurator.turnRuleAnyHint': 'Qualquer trem em que você esteja ocupa a tela durante todo o percurso, mesmo enquanto outra pessoa toca.',
+
+  'configurator.leadLabel': 'Trazer antes',
+
+  'configurator.leadAria': 'Com quanta antecedência o trem chega antes da sua vez',
+
+  'configurator.leadOnTime': 'Exatamente na minha vez',
+
+  'configurator.leadMinutes': '{mins} min antes',
+
+  'configurator.leadHours': '{hours} h antes',
+
   'configurator.obsTitle': 'Adicione isto ao OBS',
   'configurator.obs1': '<strong>Copie a URL do seu overlay</strong> com o botão Copiar acima.',
   'configurator.obs2': 'No OBS, em <strong>Fontes</strong> clique em <strong>+</strong> e escolha <strong>Navegador</strong>. Dê um nome (ex.: "Raid Train").',

@@ -140,6 +140,26 @@ export default {
   'configurator.tzPlaceholder': 'PT, ET, GMT',
   'configurator.tzHint': 'Maximaal 3 zones om absolute tijden te tonen in plaats van "over 2u". Laat leeg voor relatieve tijden.<br>\n            Bekend: <code>PT MT CT ET GMT UTC CET BST JST AEST</code> (of elke IANA-naam).',
 
+  'configurator.turnRuleLabel': 'Trein tonen',
+
+  'configurator.turnRuleMine': 'Als ik aan de beurt ben',
+
+  'configurator.turnRuleAny': 'Zodra er een trein rijdt',
+
+  'configurator.turnRuleMineHint': 'Je eigen beurt haalt de trein in beeld. Ervoor en erna laat deze bron niets zien.',
+
+  'configurator.turnRuleAnyHint': 'Elke trein waar je op staat blijft de hele rit in beeld, ook terwijl iemand anders draait.',
+
+  'configurator.leadLabel': 'Eerder in beeld',
+
+  'configurator.leadAria': 'Hoe lang voor je beurt de trein aankomt',
+
+  'configurator.leadOnTime': 'Precies op mijn beurt',
+
+  'configurator.leadMinutes': '{mins} min ervoor',
+
+  'configurator.leadHours': '{hours} uur ervoor',
+
   'configurator.obsTitle': 'Voeg dit toe aan OBS',
   'configurator.obs1': '<strong>Kopieer je overlay-URL</strong> met de knop Kopiëren hierboven.',
   'configurator.obs2': 'Klik in OBS onder <strong>Bronnen</strong> op <strong>+</strong> en kies <strong>Browser</strong>. Geef hem een naam (bijv. "Raid Train").',

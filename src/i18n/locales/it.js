@@ -140,6 +140,26 @@ export default {
   'configurator.tzPlaceholder': 'PT, ET, GMT',
   'configurator.tzHint': 'Fino a 3 fusi per mostrare orari assoluti invece di "tra 2h". Lascia vuoto per orari relativi.<br>\n            Conosciuti: <code>PT MT CT ET GMT UTC CET BST JST AEST</code> (o qualsiasi nome IANA).',
 
+  'configurator.turnRuleLabel': 'Mostra il treno',
+
+  'configurator.turnRuleMine': 'Quando tocca a me',
+
+  'configurator.turnRuleAny': 'Ogni volta che un treno è in corsa',
+
+  'configurator.turnRuleMineHint': 'È il tuo turno a far arrivare il treno. Prima e dopo, questa sorgente non mostra nulla.',
+
+  'configurator.turnRuleAnyHint': 'Qualsiasi treno su cui sei occupa lo schermo per tutta la corsa, anche mentre suona qualcun altro.',
+
+  'configurator.leadLabel': 'Fallo arrivare prima',
+
+  'configurator.leadAria': 'Con quanto anticipo rispetto al tuo turno arriva il treno',
+
+  'configurator.leadOnTime': 'Esattamente al mio turno',
+
+  'configurator.leadMinutes': '{mins} min prima',
+
+  'configurator.leadHours': '{hours} h prima',
+
   'configurator.obsTitle': 'Aggiungilo a OBS',
   'configurator.obs1': '<strong>Copia l\'URL del tuo overlay</strong> con il pulsante Copia qui sopra.',
   'configurator.obs2': 'In OBS, sotto <strong>Fonti</strong> clicca <strong>+</strong> e scegli <strong>Browser</strong>. Dagli un nome (es. "Raid Train").',

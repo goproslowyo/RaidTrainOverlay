@@ -140,6 +140,26 @@ export default {
   'configurator.tzPlaceholder': 'PT, ET, GMT',
   'configurator.tzHint': 'Bis zu 3 Zonen, um absolute Zeiten statt „in 2 Std.“ anzuzeigen. Leer lassen für relative Zeiten.<br>\n            Bekannt: <code>PT MT CT ET GMT UTC CET BST JST AEST</code> (oder ein beliebiger IANA-Name).',
 
+  'configurator.turnRuleLabel': 'Zug einblenden',
+
+  'configurator.turnRuleMine': 'Wenn ich dran bin',
+
+  'configurator.turnRuleAny': 'Sobald ein Zug fährt',
+
+  'configurator.turnRuleMineHint': 'Der Zug kommt ins Bild, wenn du dran bist. Davor und danach zeigt diese Quelle nichts an.',
+
+  'configurator.turnRuleAnyHint': 'Jeder Zug, bei dem du dabei bist, bleibt die ganze Fahrt über im Bild – auch wenn gerade jemand anderes auflegt.',
+
+  'configurator.leadLabel': 'Früher einblenden',
+
+  'configurator.leadAria': 'Wie lange bevor du dran bist der Zug ankommt',
+
+  'configurator.leadOnTime': 'Genau wenn ich dran bin',
+
+  'configurator.leadMinutes': '{mins} Min. vorher',
+
+  'configurator.leadHours': '{hours} Std. vorher',
+
   'configurator.obsTitle': 'In OBS einfügen',
   'configurator.obs1': '<strong>Kopier deine Overlay-URL</strong> mit dem Kopieren-Button oben.',
   'configurator.obs2': 'Klick in OBS unter <strong>Quellen</strong> auf <strong>+</strong> und wähl <strong>Browser</strong>. Benenn sie (z. B. „Raid Train“).',
