@@ -6,6 +6,8 @@ All notable changes to RaidTrainOverlay are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-09-07
+
 ### Added
 - **The two knobs that decide whether a train appears at all are now in the
   Configurator.** `lead` and `wholetrain` shipped in v0.12.0 as URL-only
@@ -19,6 +21,12 @@ All notable changes to RaidTrainOverlay are documented here. The format follows
   with *Bring it in early* as a dependent lead, greyed out when there is no Turn
   for it to be early relative to. Defaults are unchanged (**Turn**-aware, T-60),
   and neither knob is emitted at its default, so existing links are byte-identical.
+- The ten new strings enter `docs/i18n-review-notes.md`, the checklist a native
+  reviewer actually works from (#42). They share one trap: the English *turn*
+  means the streamer's own go, while every catalog already spends a different
+  word on RaidPal's bookable slot. German shipped with the two collided and was
+  caught in review before release, so the entry tabulates both words per locale
+  and asks only that they differ.
 
 ### Fixed
 - **A hand-tuned `lead=` no longer vanishes when a Live Link is regenerated.**
@@ -662,7 +670,8 @@ for an OBS browser source. Static hosting on GitHub Pages, no build step.
 - A cache-first RaidPal client resilient to transient fetch failures, and a GitHub
   Pages landing page with a live deployed-commit stamp in the footer.
 
-[Unreleased]: https://github.com/goproslowyo/RaidTrainOverlay/compare/v0.12.1...HEAD
+[Unreleased]: https://github.com/goproslowyo/RaidTrainOverlay/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/goproslowyo/RaidTrainOverlay/releases/tag/v0.13.0
 [0.12.1]: https://github.com/goproslowyo/RaidTrainOverlay/releases/tag/v0.12.1
 [0.12.0]: https://github.com/goproslowyo/RaidTrainOverlay/releases/tag/v0.12.0
 [0.11.0]: https://github.com/goproslowyo/RaidTrainOverlay/releases/tag/v0.11.0
