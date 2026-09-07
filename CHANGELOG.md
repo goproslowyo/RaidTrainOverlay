@@ -6,6 +6,25 @@ All notable changes to RaidTrainOverlay are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-09-07
+
+### Changed
+- **The Turn-rule hint now names the lead you actually picked.** It read "Your
+  own turn is what brings the train in. Before and after it, this source shows
+  nothing" no matter what the dropdown said, leaving the reader to infer the one
+  number they came for. It now reads "The train rolls in **3h** before your turn
+  starts", tracking the select as it changes, with a separate sentence for a zero
+  lead because "in 0 min before" is not a thing anyone says.
+- **The lead options lost their trailing "before".** They are bare durations now
+  (`On my turn`, `30 min`, `3h`) so the word does not appear twice once the hint
+  below carries the sentence.
+- **The hint no longer mentions the Stage emptying when a Turn ends.** A streamer
+  finishing their slot raids out and stops streaming, so nobody is looking at the
+  source then — and the silence that actually confused people was the one BEFORE
+  a turn, which is the half the hint now spends its words on.
+- `docs/i18n-review-notes.md` follows the changed strings, including the new
+  `{lead}` token's placement rule and the zero-lead sentence (#42).
+
 ## [0.13.0] - 2026-09-07
 
 ### Added
@@ -670,7 +689,8 @@ for an OBS browser source. Static hosting on GitHub Pages, no build step.
 - A cache-first RaidPal client resilient to transient fetch failures, and a GitHub
   Pages landing page with a live deployed-commit stamp in the footer.
 
-[Unreleased]: https://github.com/goproslowyo/RaidTrainOverlay/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/goproslowyo/RaidTrainOverlay/compare/v0.13.1...HEAD
+[0.13.1]: https://github.com/goproslowyo/RaidTrainOverlay/releases/tag/v0.13.1
 [0.13.0]: https://github.com/goproslowyo/RaidTrainOverlay/releases/tag/v0.13.0
 [0.12.1]: https://github.com/goproslowyo/RaidTrainOverlay/releases/tag/v0.12.1
 [0.12.0]: https://github.com/goproslowyo/RaidTrainOverlay/releases/tag/v0.12.0
