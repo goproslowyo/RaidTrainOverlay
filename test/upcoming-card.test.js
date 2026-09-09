@@ -291,3 +291,37 @@ test('the painted scrolling view carries its own, tighter scale', () => {
   assert.equal(Number(when.style.fontSize.replace('px', '')), TYPE.scrolling.when, 'the departure time');
   assert.equal(Number(utc.style.fontSize.replace('px', '')), TYPE.scrolling.utc, 'the UTC anchor');
 });
+
+/**
+ * Whose clock the rows read in. `tz` is the streamer's explicit choice and
+ * wins; `homeZone` is what the Live Link learned from their RaidPal profile
+ * and is the fallback; only with neither does the machine's own clock decide.
+ * The zone name is painted on every row, so the painted cell is the seam.
+ */
+// The LAST card in the mount: a repaint crossfades, so the outgoing panel is
+// still in the container while the new one takes its place.
+const timeCells = (container) => [...[...container.querySelectorAll('.rt-upcoming-card')].at(-1).lastElementChild.children]
+  .filter((_, i) => i % 3 === 0).map((cell) => cell.textContent);
+
+test("with no tz, the card reads in the streamer's RaidPal profile zone, not the machine's", () => {
+  const { document: page } = parseHTML('<!doctype html><html><head></head><body><div id="train"></div></body></html>');
+  const container = page.getElementById('train');
+  renderUpcomingCard(container, TRAINS, { ...CONFIG, homeZone: 'Asia/Tokyo' });
+  // 20:00 UTC is 05:00 the next morning in Tokyo, whatever clock this test runs on.
+  assert.match(timeCells(container)[0], /Sat, Aug 15, 05:00 AM GMT\+9/);
+});
+
+test('an explicit tz still outranks the profile zone', () => {
+  const { document: page } = parseHTML('<!doctype html><html><head></head><body><div id="train"></div></body></html>');
+  const container = page.getElementById('train');
+  renderUpcomingCard(container, TRAINS, { ...CONFIG, homeZone: 'Asia/Tokyo', tz: [{ token: 'ET', zone: 'America/New_York' }] });
+  assert.match(timeCells(container)[0], /Fri, Aug 14, 04:00 PM EDT/);
+});
+
+test('a new profile zone repaints a standing card — the zone is part of what the panel is', () => {
+  const { document: page } = parseHTML('<!doctype html><html><head></head><body><div id="train"></div></body></html>');
+  const container = page.getElementById('train');
+  renderUpcomingCard(container, TRAINS, { ...CONFIG, homeZone: 'Asia/Tokyo' });
+  renderUpcomingCard(container, TRAINS, { ...CONFIG, homeZone: 'America/New_York' });
+  assert.match(timeCells(container)[0], /EDT/);
+});

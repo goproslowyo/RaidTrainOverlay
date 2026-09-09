@@ -182,7 +182,11 @@ if (!config.event && !config.lineup && !config.user) {
         if (wait > 0) setTimeout(render, wait);
         else render();
       },
-      onIdle({ upcoming }) {
+      onIdle({ upcoming, zone }) {
+        // The card's fallback clock, learned from the streamer's RaidPal
+        // profile with every horizon. Set on the live config the card reads,
+        // ahead of any paint, so a changed profile repaints on its next tick.
+        config.homeZone = zone ?? null;
         // Nothing live and nothing near departure. Idle is the ONLY safe
         // moment to self-heal: reload the page once it's over an hour old
         // (JS-leak insurance for always-on sources) — never mid-render,
@@ -204,7 +208,8 @@ if (!config.event && !config.lineup && !config.user) {
         liveHorizon = [];
         renderUpcomingCard(container, filterUpcoming(upcoming, spec, new Date()), config);
       },
-      onHorizon({ upcoming }) {
+      onHorizon({ upcoming, zone }) {
+        config.homeZone = zone ?? null;
         // A train is running, and these are the OTHER trains — the material the
         // between-Pass card shows in the gaps. A refresh, never a restart: the
         // Train's keyframe did not move, so the card's must not either.

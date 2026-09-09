@@ -18,7 +18,7 @@ import { fetchUserPayload, fetchEventPayload, normalizeUser, normalizeEvent } fr
 import { startEventFeed, cacheKey as eventCacheKey } from './event-feed.js';
 import { nextPollDelayMs } from './backoff.js';
 import { decodeTrainMap, resolveLiveTrain, effectiveQuery, mySlot, myWindows } from './live-link.js';
-import { parseConfig } from './config.js';
+import { parseConfig, resolveZone } from './config.js';
 
 const USER_CACHE_PREFIX = 'raidtrainoverlay.cache.user.v1.';
 // Live Link ALWAYS re-resolves (that's its promise), even when refresh=0
@@ -268,11 +268,17 @@ export function startLiveLinkFeed(baseQuery, deps) {
       // `detachFull` is what separates them: idle has nothing else to do, so it
       // awaits the network refinement, but a live train's resolve tick must not
       // sit behind slot lookups — it still has to schedule the next poll.
+      // Whose clock the card reads in when the streamer set no `tz`: the IANA
+      // zone on their RaidPal profile, validated the same way a typed `tz`
+      // is, so a value Intl cannot read becomes null (machine clock) rather
+      // than a string that throws at paint. A fact about the user, not about
+      // any one train, so it rides beside `upcoming` on every emit.
+      const zone = typeof r.user.timezone === 'string' ? resolveZone(r.user.timezone)?.zone ?? null : null;
       const paint = async (horizon, emit, { detachFull = false } = {}) => {
         const first = await annotateMySlots(horizon, names, { ...slotDeps, cacheOnly: true });
-        emit({ upcoming: first });
+        emit({ upcoming: first, zone });
         const refine = annotateMySlots(horizon, names, slotDeps).then((full) => {
-          if (!stopped && slotSignature(full) !== slotSignature(first)) emit({ upcoming: full });
+          if (!stopped && slotSignature(full) !== slotSignature(first)) emit({ upcoming: full, zone });
         });
         if (detachFull) refine.catch(() => {}); // fail-soft: the rows keep their departure times
         else await refine;

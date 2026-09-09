@@ -55,7 +55,7 @@ All optional, set as query params (the Configurator writes these for you):
 | `scale`, `height` | Size multiplier (`0.5`–`2`); vertical position (`0`–`100`). `100` rests the train's floor on the bottom edge, so themes no longer need per-theme nudging; `jazz` and `lava` sit their *scenery* — the console deck, the lounge floor — on that edge instead, leaving the train a little above it by design. |
 | `spotlight` | Comma-separated names to highlight. |
 | `openslots` | Show unbooked slots as **OPEN** sign-ups. |
-| `tz` | Up to three zones (e.g. `PT,ET,GMT`) for absolute times. |
+| `tz` | Up to three zones (e.g. `PT,ET,GMT`) for absolute times. Without it, the Upcoming card reads in the zone on your RaidPal profile, or the OBS machine's clock when the profile has none. |
 | `refresh` | Auto-refresh cadence in minutes (`0` = on load only). |
 | `hidefinished`, `enginedim` | Drop departed cars; how the loco behaves post-event. |
 

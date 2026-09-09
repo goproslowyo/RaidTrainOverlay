@@ -614,3 +614,31 @@ test('uponly: the card orders by when I PLAY, not by when the trains depart', as
   // is not ahead of anything; only the morning train is still to come.
   assert.deepEqual(calls.idles.at(-1).upcoming.map((e) => e.title), ['Morning']);
 });
+
+// The card's rows read in a zone. Without `tz=` that was the OBS machine's
+// clock — right for a streamer at their own desk, wrong for anyone streaming
+// from a box whose clock is not theirs (a remote OBS host, a borrowed PC).
+// RaidPal already knows where the streamer lives: the profile's IANA zone
+// rides the user payload, so the feed hands it on with every horizon and the
+// card can fall back to it before the machine. It is a fact about the user,
+// not about any one train, so it travels beside `upcoming`, not on a row.
+test("the horizon carries the streamer's RaidPal profile zone, idle and live alike", async () => {
+  const idle = harness({ query: '?user=goproflowyo', clockMs: BETWEEN, routes: { [userUrl]: okUser } });
+  await idle.feed.ready;
+  assert.equal(idle.calls.idles.at(-1).zone, 'America/Los_Angeles');
+
+  const live = harness({
+    query: '?user=goproflowyo',
+    clockMs: DURING_LUNA,
+    routes: { [userUrl]: okUser, [eventUrl('luna-hao8')]: okEvent('luna-hao8', 'LUNA') },
+  });
+  await live.feed.ready;
+  assert.equal(live.calls.horizons.at(-1).zone, 'America/Los_Angeles');
+});
+
+test('a profile zone Intl cannot read is handed on as null, never as a string that would throw', async () => {
+  const bogus = () => ({ ok: true, status: 200, text: async () => JSON.stringify(makeUserPayload({ timezone: 'Mars/Olympus_Mons' })) });
+  const { calls, feed } = harness({ query: '?user=goproflowyo', clockMs: BETWEEN, routes: { [userUrl]: bogus } });
+  await feed.ready;
+  assert.equal(calls.idles.at(-1).zone, null);
+});

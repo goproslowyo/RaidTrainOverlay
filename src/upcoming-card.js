@@ -81,16 +81,19 @@ export const TYPE = {
 };
 
 /**
- * What the rows are built from: the locale, and the streamer's first `tz`
- * zone when set — pinning the card to a chosen zone even when the OBS
- * machine's clock lives elsewhere — else the machine's own.
+ * What the rows are built from: the locale, and whose clock the times read
+ * in. The streamer's first `tz` zone when set — pinning the card to a chosen
+ * zone even when the OBS machine's clock lives elsewhere — else `homeZone`,
+ * the zone the Live Link learned from their RaidPal profile, else the
+ * machine's own. The profile sits between the two because it is right in the
+ * case the machine gets wrong: a streamer on a box whose clock is not theirs.
  *
  * The rows themselves come from `upcomingRows` in live-link.js, because this
  * card is not their only reader: the Configurator's **Preview** draws the same
  * rows at its own scale, and one builder means a change to how a departure
  * reads lands on the stream and in the pane at the same time.
  */
-const rowOptions = (config) => ({ locale: config.locale, zone: config.tz?.[0]?.zone });
+const rowOptions = (config) => ({ locale: config.locale, zone: config.tz?.[0]?.zone ?? config.homeZone ?? undefined });
 
 const ROW_ENTER_MS = 620;
 // The panel's own fades: mount/unmount, and the page-turn crossfade. Plain
@@ -123,6 +126,7 @@ function panelSignature(trains, config) {
   return JSON.stringify([
     trains.map((t) => [t.slug, +t.starttime, +(t.mySlotAt ?? 0), t.title]),
     config.uppos, config.upop, config.upcycle, config.upscroll, config.upstyle, config.locale,
+    rowOptions(config).zone ?? null,
   ]);
 }
 
