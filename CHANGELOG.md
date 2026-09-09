@@ -6,6 +6,18 @@ All notable changes to RaidTrainOverlay are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-09-09
+
+### Changed
+- **The Upcoming card reads in the zone on your RaidPal profile.** Without a
+  `tz` setting it read in the OBS machine's clock — right at your own desk,
+  wrong on any box whose clock is not yours. A streamer asked whether the card
+  was locked to Pacific; it was not, but nothing it did was tied to *them*
+  either. The Live Link now hands the card the IANA zone RaidPal already holds
+  for the streamer, and the card falls back to it before the machine. An
+  explicit `tz` still wins, and a profile zone Intl cannot read is ignored
+  rather than trusted.
+
 ## [0.13.1] - 2026-09-07
 
 ### Changed
@@ -689,7 +701,8 @@ for an OBS browser source. Static hosting on GitHub Pages, no build step.
 - A cache-first RaidPal client resilient to transient fetch failures, and a GitHub
   Pages landing page with a live deployed-commit stamp in the footer.
 
-[Unreleased]: https://github.com/goproslowyo/RaidTrainOverlay/compare/v0.13.1...HEAD
+[Unreleased]: https://github.com/goproslowyo/RaidTrainOverlay/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/goproslowyo/RaidTrainOverlay/releases/tag/v0.14.0
 [0.13.1]: https://github.com/goproslowyo/RaidTrainOverlay/releases/tag/v0.13.1
 [0.13.0]: https://github.com/goproslowyo/RaidTrainOverlay/releases/tag/v0.13.0
 [0.12.1]: https://github.com/goproslowyo/RaidTrainOverlay/releases/tag/v0.12.1
