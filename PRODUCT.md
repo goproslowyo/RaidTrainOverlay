@@ -2,15 +2,16 @@
 
 ## What this is
 
-A stream overlay that turns a RaidPal raid train into an animated train of
-streamer cars for OBS, plus the Configurator that builds its URL. Static pages,
+A stream overlay that turns a raid train (from RaidPal or Trainly) into an
+animated train of streamer cars for OBS, plus the Configurator that builds its URL. Static pages,
 no build step, no backend, no accounts: everything a streamer configures lives
 in their browser's localStorage, and **the URL is the save file** — the Overlay
 consumes only its query string.
 
 ## Who it serves
 
-Twitch streamers who run or join raid trains (relay events booked on RaidPal),
+Twitch streamers who run or join raid trains (relay events booked on RaidPal
+or Trainly),
 setting up an OBS browser source — usually once, often mid-preparation for a
 stream, on a desktop with OBS on the other monitor. Their viewers see the
 Overlay; the streamer sees the Configurator.

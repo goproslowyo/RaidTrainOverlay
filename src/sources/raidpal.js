@@ -1,7 +1,12 @@
 /**
- * raidpal-client: owns all RaidPal I/O and payload normalization.
- * The single fetch lives here — the proxy swap point.
+ * RaidPal source: owns all RaidPal I/O — the event fetch every source has, and
+ * the user/profile fetch only RaidPal has (My Raid Trains, Live Link). Reading
+ * an event payload is shared with any source that speaks the same shape, so it
+ * lives in event-wire. The single fetch lives here — the proxy swap point.
  */
+import { decodeEntities, normalizeEvent } from './event-wire.js';
+
+export { normalizeEvent };
 
 const API_BASE = 'https://api.raidpal.com/rest/event/';
 const USER_API_BASE = 'https://api.raidpal.com/rest/user/';
@@ -86,42 +91,6 @@ export async function loadUser(login, { fetchImpl = globalThis.fetch.bind(global
   return payload == null ? null : normalizeUser(payload);
 }
 
-const NAMED_ENTITIES = {
-  amp: '&',
-  lt: '<',
-  gt: '>',
-  quot: '"',
-  apos: "'",
-  nbsp: ' ',
-};
-
-/** Decode the HTML entities RaidPal embeds in display strings. No DOM — runs under Node. */
-function decodeEntities(text) {
-  if (typeof text !== 'string') return text;
-  return text.replace(/&(?:#x([0-9a-f]+)|#(\d+)|([a-z]+));/gi, (match, hex, dec, name) => {
-    if (hex) return String.fromCodePoint(parseInt(hex, 16));
-    if (dec) return String.fromCodePoint(parseInt(dec, 10));
-    return NAMED_ENTITIES[name.toLowerCase()] ?? match;
-  });
-}
-
-function normalizeSlot(slot) {
-  return {
-    order: slot.order,
-    starttime: new Date(slot.starttime),
-    occupied: slot.slot_occupied,
-    broadcaster: slot.slot_occupied
-      ? {
-          displayName: decodeEntities(slot.broadcaster_display_name),
-          image: slot.broadcaster_image,
-          live: slot.broadcaster_live,
-          id: slot.broadcaster_id,
-          timezone: slot.user_timezone,
-        }
-      : null,
-  };
-}
-
 /** An Event summary's slug, from the api_link tail (event identity is slug-only). */
 function slugFromLinks(entry) {
   const link = entry.api_link ?? entry.raidpal_link ?? '';
@@ -170,26 +139,39 @@ export function normalizeUser(payload) {
   };
 }
 
-/** Wire payload { event: {...} } → normalized Event. Pure. */
-export function normalizeEvent(payload) {
-  const wire = payload?.event;
-  if (!wire) {
-    throw new Error('RaidPal payload has no event — unknown slug or unexpected response shape');
-  }
-  return {
-    title: decodeEntities(wire.title),
-    description: decodeEntities(wire.description),
-    status: wire.status,
-    starttime: new Date(wire.starttime),
-    endtime: new Date(wire.endtime),
-    slotDurationMins: wire.slot_duration_mins,
-    organiser: {
-      displayName: decodeEntities(wire.organiser_display_name),
-      image: wire.organiser_image,
-      link: wire.organiser_link,
-      timezone: wire.organiser_timezone,
-    },
-    raidpalLink: wire.raidpal_link,
-    slots: wire.time_table.map(normalizeSlot),
-  };
+/** A RaidPal slug: lowercase/digit start, then lowercase/digit/hyphen. */
+const SLUG = /^[a-z0-9][a-z0-9-]*$/i;
+
+/**
+ * User input → event slug, or null. A pasted RaidPal URL is handled by
+ * anchoring on the last `event/` marker (covers `/event/<slug>`,
+ * `/<locale>/event/<slug>`, www/no-www, with/without protocol, the API URL
+ * form, trailing slashes, `?query`, and `#fragment`); the captured segment is
+ * then validated against the slug grammar. Without the marker the whole input
+ * is treated as a bare slug. The slug is returned verbatim (RaidPal slugs are
+ * lowercase; a bad one surfaces as an API 404 — fail visibly at fetch).
+ */
+export function extractSlug(input) {
+  const trimmed = (input ?? '').trim();
+  if (trimmed === '') return null;
+  const markerIdx = trimmed.toLowerCase().lastIndexOf('event/');
+  const candidate = markerIdx === -1
+    ? trimmed
+    : trimmed.slice(markerIdx + 'event/'.length).split(/[/?#]/)[0];
+  return SLUG.test(candidate) ? candidate : null;
 }
+
+/**
+ * RaidPal as an event source (see sources/index.js). `event=` and the
+ * unprefixed cache keys predate the registry and ship inside OBS browser
+ * sources and streamers' localStorage, so they stay exactly as they were.
+ */
+export const RAIDPAL = {
+  key: 'raidpal',
+  param: 'event',
+  label: 'RaidPal',
+  cachePrefix: 'raidtrainoverlay.cache.v2.',
+  fetchEventPayload,
+  normalizeEvent,
+  extractId: extractSlug,
+};

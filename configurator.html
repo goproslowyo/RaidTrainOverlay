@@ -916,12 +916,13 @@
 <div id="modal-scrim"><div class="modal" id="modal"></div></div>
 
 <script type="module">
-  import { extractSlug, buildOverlayQuery } from './src/configurator.js';
+  import { buildOverlayQuery } from './src/configurator.js';
   import { mountManualEditor } from './src/manual-editor.js';
   import { decodeLineup } from './src/lineup-codec.js';
   import { instantToZonedWallClock, snapDuration } from './src/manual-lineup.js';
   import { parseStreamers, serializeStreamers, addStreamers, removeStreamer, listStreamers } from './src/streamers.js';
-  import { loadEvent, normalizeUser } from './src/raidpal-client.js';
+  import { normalizeUser } from './src/sources/raidpal.js';
+  import { parseEventRef } from './src/sources/index.js';
   import { parseConfig, resolveZone } from './src/config.js';
   import { createPreviewFrame } from './src/preview-frame.js';
   import { resolveLocale, loadMessages, makeT } from './src/i18n/index.js';
@@ -1832,7 +1833,7 @@
       </section>`;
   }
 
-  // ── View: One-off link (any RaidPal event, or a hand-built lineup) ──────
+  // ── View: One-off link (any event link, or a hand-built lineup) ─────────
   const detectedZone = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; } })();
   function freshStartISO() {
     const d = new Date(); d.setMinutes(0, 0, 0);
@@ -1840,7 +1841,7 @@
     return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
   }
   const oneOff = {
-    source: 'raidpal',
+    source: 'event',
     event: '',
     // Spotlight is per-link here, not a Preset field: the one-off door has no
     // Profile to hold a standing list, so it needs its own control (and must
@@ -1856,10 +1857,10 @@
       <p class="view-sub">${te('configurator.oneOffSub')}</p>
       <section class="card">
         <div class="source-toggle" role="group" aria-label="${te('configurator.lineupSourceAria')}">
-          <button type="button" id="src-raidpal" class="src-btn${oneOff.source === 'raidpal' ? ' active' : ''}" aria-pressed="${oneOff.source === 'raidpal'}">${te('configurator.sourceRaidpal')}</button>
+          <button type="button" id="src-event" class="src-btn${oneOff.source === 'event' ? ' active' : ''}" aria-pressed="${oneOff.source === 'event'}">${te('configurator.sourceEvent')}</button>
           <button type="button" id="src-manual" class="src-btn${oneOff.source === 'manual' ? ' active' : ''}" aria-pressed="${oneOff.source === 'manual'}">${te('configurator.sourceManual')}</button>
         </div>
-        <div class="field" id="raidpal-source"${oneOff.source === 'raidpal' ? '' : ' hidden'}>
+        <div class="field" id="event-source"${oneOff.source === 'event' ? '' : ' hidden'}>
           <div class="field-head"><label for="f-event">${te('configurator.eventLabel')}</label></div>
           <input type="text" id="f-event" value="${esc(oneOff.event)}" placeholder="${te('configurator.eventPlaceholder')}" autocomplete="off">
           <div class="hint">${te('configurator.eventHint')}</div>
@@ -2935,11 +2936,11 @@
 
     const setSource = (next) => {
       oneOff.source = next;
-      $('#src-raidpal').classList.toggle('active', next === 'raidpal');
+      $('#src-event').classList.toggle('active', next === 'event');
       $('#src-manual').classList.toggle('active', next === 'manual');
-      $('#src-raidpal').setAttribute('aria-pressed', String(next === 'raidpal'));
+      $('#src-event').setAttribute('aria-pressed', String(next === 'event'));
       $('#src-manual').setAttribute('aria-pressed', String(next === 'manual'));
-      $('#raidpal-source').hidden = next !== 'raidpal';
+      $('#event-source').hidden = next !== 'event';
       $('#manual-source').hidden = next !== 'manual';
       if (next === 'manual' && !manualEditor) {
         manualEditor = mountManualEditor({
@@ -2951,20 +2952,22 @@
       }
       refreshOneOff();
     };
-    $('#src-raidpal').addEventListener('click', () => setSource('raidpal'));
+    $('#src-event').addEventListener('click', () => setSource('event'));
     $('#src-manual').addEventListener('click', () => setSource('manual'));
     $('#f-event').addEventListener('input', (e) => { oneOff.event = e.target.value; refreshOneOff(); });
     $('#one-spotlight').addEventListener('input', (e) => { oneOff.spotlight = e.target.value; refreshOneOff(); });
     $('#f-event').addEventListener('blur', () => {
-      const slug = extractSlug(oneOff.event);
-      if (slug && slug !== oneOff.event.trim()) { oneOff.event = slug; $('#f-event').value = slug; refreshOneOff(); }
+      const id = parseEventRef(oneOff.event)?.id;
+      if (id && id !== oneOff.event.trim()) { oneOff.event = id; $('#f-event').value = id; refreshOneOff(); }
     });
     if (oneOff.source === 'manual' && !manualEditor) setSource('manual');
     else refreshOneOff();
   }
 
-  // Re-validate a slug against RaidPal only when it CHANGES; every other tweak
-  // just re-renders the preview in place — no refetch on a theme change.
+  // Re-validate an event against its source only when it CHANGES; every other
+  // tweak just re-renders the preview in place — no refetch on a theme change.
+  // Validated refs are keyed `source:id`, so a RaidPal slug and a Trainly id
+  // can never stand in for each other.
   let validatedSlug = null;
   let validateToken = 0;
   let oneOffTimer = null;
@@ -2974,7 +2977,7 @@
     const params = new URLSearchParams(query);
     const urlBox = $('#oneoff-url');
     const copyBtn = $('[data-act="copy-oneoff"]');
-    const hasSource = params.has('event') || params.has('lineup');
+    const hasSource = params.has('event') || params.has('trainly') || params.has('lineup');
     if (urlBox) { urlBox.value = hasSource ? `${OVERLAY_BASE}?${query}` : ''; }
     if (copyBtn) copyBtn.disabled = !hasSource;
     previewCaption(oneOff.settings);
@@ -2989,31 +2992,33 @@
         }
         return;
       }
-      const slug = extractSlug(oneOff.event);
-      if (!slug) {
+      const ref = parseEventRef(oneOff.event);
+      if (!ref) {
         // Empty field → preview the built-in demo so the page is never blank, while
         // the copy URL stays empty (the demo must never leak into a copied link).
         if (status) { status.textContent = t('configurator.slugDemo'); status.className = 'status-dot ok'; }
         preview?.render(buildOverlayQuery({ ...formState, event: DEMO_EVENT }), DEMO_EVENT);
         return;
       }
-      if (slug === DEMO_EVENT || slug === validatedSlug) {
+      const slug = ref.id;
+      const refKey = `${ref.source.key}:${slug}`;
+      if ((ref.source.key === 'raidpal' && slug === DEMO_EVENT) || refKey === validatedSlug) {
         if (status) { status.textContent = t('configurator.slugFound', { slug }); status.className = 'status-dot ok'; }
-        preview?.render(query, slug);
+        preview?.render(query, refKey);
         return;
       }
       if (status) { status.textContent = t('configurator.slugChecking'); status.className = 'status-dot checking'; }
       const token = ++validateToken;
       try {
-        await loadEvent(slug);
+        ref.source.normalizeEvent(await ref.source.fetchEventPayload(slug));
         if (token !== validateToken) return;
-        validatedSlug = slug;
+        validatedSlug = refKey;
         if (status) { status.textContent = t('configurator.slugFound', { slug }); status.className = 'status-dot ok'; }
-        preview?.render(query, slug);
+        preview?.render(query, refKey);
       } catch {
         if (token !== validateToken) return;
         validatedSlug = null;
-        if (status) { status.textContent = t('configurator.slugNotFound', { slug }); status.className = 'status-dot bad'; }
+        if (status) { status.textContent = t('configurator.slugNotFound', { slug, source: ref.source.label }); status.className = 'status-dot bad'; }
         preview?.reset();
       }
     }, 350);
@@ -3659,7 +3664,7 @@
     if (wantsOneOff) {
       const config = parseConfig(search);
       const params = new URLSearchParams(search);
-      oneOff.event = config.event ?? '';
+      oneOff.event = config.trainly ?? config.event ?? '';
       oneOff.spotlight = params.get('spotlight') ?? '';   // raw, so the form keeps the typed casing
       oneOff.settings = normalizeSettings({
         theme: config.theme,

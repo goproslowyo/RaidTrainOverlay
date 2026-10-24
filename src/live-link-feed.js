@@ -14,7 +14,7 @@
  */
 
 import { MAX_BLOB_CHARS } from './blob-codec.js';
-import { fetchUserPayload, fetchEventPayload, normalizeUser, normalizeEvent } from './raidpal-client.js';
+import { fetchUserPayload, fetchEventPayload, normalizeUser, normalizeEvent } from './sources/raidpal.js';
 import { startEventFeed, cacheKey as eventCacheKey } from './event-feed.js';
 import { nextPollDelayMs } from './backoff.js';
 import { decodeTrainMap, resolveLiveTrain, effectiveQuery, mySlot, myWindows } from './live-link.js';

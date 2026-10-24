@@ -289,3 +289,13 @@ test('neither Turn knob rides a link that has no Turn to follow', () => {
   assert.ok(!q.includes('wholetrain'), 'a One-off link shows one Event whoever is on it');
   assert.ok(!q.includes('lead'), 'nothing else knows which train the streamer is on');
 });
+
+// ---- Trainly links in the one-off event field ----
+
+test('buildOverlayQuery turns a pasted Trainly train link into trainly=', () => {
+  const id = '98195170-714e-4a04-93f7-289cd937551f';
+  assert.equal(buildOverlayQuery({ event: `https://www.trainlybynbhd.com/t/${id}` }), `trainly=${id}`);
+  assert.equal(buildOverlayQuery({ event: id }), `trainly=${id}`);
+  // A RaidPal link in the same field still emits event=.
+  assert.equal(buildOverlayQuery({ event: 'https://raidpal.com/en/event/foo-bar' }), 'event=foo-bar');
+});

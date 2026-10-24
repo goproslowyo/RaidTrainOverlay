@@ -8,7 +8,7 @@ import { parseConfig, MAX_TRACK_FADE_SEC } from '../src/config.js';
 import { DEFAULT_RESOLVE_MIN, annotateMySlots } from '../src/live-link-feed.js';
 import { nextPollDelayMs } from '../src/backoff.js';
 import { buildTrain } from '../src/lineup-engine.js';
-import { normalizeEvent } from '../src/raidpal-client.js';
+import { normalizeEvent } from '../src/sources/raidpal.js';
 import { makeEventPayload } from './fixtures/event-payload.js';
 import { loadAllThemes } from '../src/themes/registry.js';
 

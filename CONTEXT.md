@@ -1,14 +1,18 @@
 # RaidTrainOverlay
 
-A browser-source stream overlay that renders a RaidPal raid train event's lineup as an animated train: each streamer's avatar and name rides a train car across the screen.
+A browser-source stream overlay that renders a raid train's lineup — from RaidPal or Trainly — as an animated train: each streamer's avatar and name rides a train car across the screen.
 
 ## Language
 
-### Event domain (RaidPal)
+### Event domain (RaidPal, Trainly)
 
 **Event**:
-A RaidPal raid train: a scheduled sequence of streamers identified by a slug (e.g. `trainwreck-lucky-13`), fetched from `https://api.raidpal.com/rest/event/<slug>`.
+A raid train: a scheduled sequence of streamers, fetched from an **Event source**. On RaidPal it is identified by a slug (e.g. `trainwreck-lucky-13`) at `https://api.raidpal.com/rest/event/<slug>`; on Trainly by a UUID train id at `https://www.trainlybynbhd.com/api/v1/public/overlay/event/<id>`.
 _Avoid_: raid, show, party
+
+**Event source**:
+A service that serves an Event in RaidPal's `/rest/event` shape — RaidPal natively, Trainly by agreement with its owner. Each has its own Overlay param (`event=` for RaidPal, `trainly=` for Trainly), its own cache namespace, and its own module under `src/sources/`; the shape they share is read once, in `event-wire.js`. Only Events go through a source: the **Profile** lookup behind My Raid Trains and the **Live Link** is RaidPal's alone, so Trainly trains reach the Overlay only through a pinned or One-off link.
+_Avoid_: provider, backend, integration
 
 **Slot**:
 A fixed-duration time block in the Event's timetable (`slot_duration_mins`). May be occupied by a Broadcaster or open.
@@ -200,7 +204,7 @@ An Overlay URL keyed to a Profile's username rather than one Event: the Overlay 
 _Avoid_: magic URL (in code; fine in prose)
 
 **One-off link**:
-The Configurator view that builds a single Overlay URL from any Event slug or a hand-typed lineup, with no Profile behind it. The door for someone else's event, or for a train RaidPal has never heard of. Produces a static URL — nothing about it re-resolves later.
+The Configurator view that builds a single Overlay URL from any Event link (RaidPal or Trainly) or a hand-typed lineup, with no Profile behind it. The door for someone else's event, or for a train RaidPal has never heard of. Produces a static URL — nothing about it re-resolves later.
 _Avoid_: manual mode, quick link, guest mode
 
 **Theme**:

@@ -1,33 +1,16 @@
 /**
- * Configurator pure logic: extract an event slug from user input (a bare slug
- * or a pasted RaidPal URL), and synthesize a canonical Overlay query string
+ * Configurator pure logic: read an event link from user input (a pasted
+ * RaidPal or Trainly link, or a bare id), and synthesize a canonical Overlay query string
  * from raw form state. No DOM, no storage — the page wires these to inputs.
  */
 import { parseConfig, serializeConfig } from './config.js';
 import { encodeLineup } from './lineup-codec.js';
+import { extractSlug } from './sources/raidpal.js';
+import { parseEventRef } from './sources/index.js';
 import { zonedWallClockToInstant, normalizeHandle, snapDuration, clampCount } from './manual-lineup.js';
 
-/** A RaidPal slug: lowercase/digit start, then lowercase/digit/hyphen. */
-const SLUG = /^[a-z0-9][a-z0-9-]*$/i;
-
-/**
- * User input → event slug, or null. A pasted RaidPal URL is handled by
- * anchoring on the last `event/` marker (covers `/event/<slug>`,
- * `/<locale>/event/<slug>`, www/no-www, with/without protocol, the API URL
- * form, trailing slashes, `?query`, and `#fragment`); the captured segment is
- * then validated against the slug grammar. Without the marker the whole input
- * is treated as a bare slug. The slug is returned verbatim (RaidPal slugs are
- * lowercase; a bad one surfaces as an API 404 — fail visibly at fetch).
- */
-export function extractSlug(input) {
-  const trimmed = (input ?? '').trim();
-  if (trimmed === '') return null;
-  const markerIdx = trimmed.toLowerCase().lastIndexOf('event/');
-  const candidate = markerIdx === -1
-    ? trimmed
-    : trimmed.slice(markerIdx + 'event/'.length).split(/[/?#]/)[0];
-  return SLUG.test(candidate) ? candidate : null;
-}
+/** Re-exported: the Configurator's callers predate the sources split. */
+export { extractSlug };
 
 /**
  * Raw form state → canonical Overlay query string (no leading `?`). Builds a
@@ -36,11 +19,12 @@ export function extractSlug(input) {
  * Overlay's exact validation, normalization, and omit-defaults rules — no
  * schema drift, and the output is the tested-idempotent serialize∘parse, which
  * is what makes a copied URL reproduce the form state. `event` is run through
- * extractSlug so a pasted RaidPal URL still produces a clean slug.
+ * parseEventRef so a pasted link becomes its source's own param and a clean id.
  *
  * Three Event sources, most specific first: a Live Link `user` (with its
  * optional `trains` blob and `upcoming` horizon), a hand-built `manual`
- * lineup, or a RaidPal `event`. Exactly one is emitted.
+ * lineup, or an event link (RaidPal `event` or Trainly `trainly`). Exactly one
+ * is emitted.
  */
 /**
  * Manual-editor state → the lineup wire model the codec encodes, or null if there are
@@ -67,8 +51,8 @@ function buildLineupModel(m) {
 
 export function buildOverlayQuery(formState = {}) {
   const params = new URLSearchParams();
-  // The lineup SOURCE: a hand-built manual lineup (?lineup=) or a RaidPal event
-  // (?event=). Only one is ever emitted; everything else (the knobs below) is shared.
+  // The lineup SOURCE: a hand-built manual lineup (?lineup=) or an event link
+  // (?event= for RaidPal, ?trainly= for Trainly). Only one is ever emitted; everything else (the knobs below) is shared.
   if (formState.user) {
     // Live Link: a Profile login, not an Event — the Overlay resolves the live/next
     // train itself. Its per-train mapping blob and Upcoming-card Horizon ride along.
@@ -101,8 +85,8 @@ export function buildOverlayQuery(formState = {}) {
     const model = buildLineupModel(formState.manual || {});
     if (model) params.set('lineup', encodeLineup(model));
   } else {
-    const slug = extractSlug(formState.event);
-    if (slug) params.set('event', slug);
+    const ref = parseEventRef(formState.event);
+    if (ref) params.set(ref.source.param, ref.id);
   }
   if (formState.lang) params.set('lang', String(formState.lang));
   if (formState.mode) params.set('mode', formState.mode);

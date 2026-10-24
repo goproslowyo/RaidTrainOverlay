@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildTrain, formatRelativeTime, formatAbsoluteTime } from '../src/lineup-engine.js';
-import { normalizeEvent } from '../src/raidpal-client.js';
+import { normalizeEvent } from '../src/sources/raidpal.js';
 import { makeEventPayload } from './fixtures/event-payload.js';
 import { loadMessages, makeT } from '../src/i18n/index.js';
 
@@ -536,4 +536,27 @@ test('hidefinished keeps a merged set live through its whole window, dropping it
   // Once the full set ends (20:00), hidefinished removes the merged car.
   const after = buildTrain(event, new Date('2026-06-16T20:00:00Z'), { ...CONFIG, hidefinished: true });
   assert.deepEqual(after.cars.map((c) => c.broadcaster.displayName), ['DJ Solo']);
+});
+
+// ---- open rows split from one booking ----
+
+test('adjacent open Slots from one booking merge into one open Car; without a booking they stay apart', () => {
+  const event = normalizeEvent(makeEventPayload({
+    starttime: '2026-06-16T18:00:00Z',
+    endtime: '2026-06-16T21:00:00Z',
+    time_table: [
+      { order: 0, starttime: '2026-06-16T18:00:00Z', slot_occupied: false },
+      { order: 1, starttime: '2026-06-16T19:00:00Z', slot_occupied: false },
+      { order: 2, starttime: '2026-06-16T20:00:00Z', slot_occupied: false },
+    ],
+  }));
+  const config = { ...CONFIG, openslots: true };
+  const at = new Date('2026-06-16T17:00:00Z');
+  // RaidPal: every open Slot is its own Car, as before.
+  assert.equal(buildTrain(event, at, config).cars.length, 3);
+  // The first two rows were split from one booking: one Car.
+  event.slots[0].booking = 'x:1';
+  event.slots[1].booking = 'x:1';
+  event.slots[2].booking = 'x:2';
+  assert.equal(buildTrain(event, at, config).cars.length, 2);
 });

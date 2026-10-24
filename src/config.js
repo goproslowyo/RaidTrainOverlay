@@ -3,6 +3,7 @@
  * Parses a query string; never reads window.location itself.
  */
 import { THEME_KEYS } from './themes/registry.js';
+import { trainlyId } from './sources/trainly.js';
 
 /** A finite number > 0, or the default — the tolerance contract for numerics. */
 function positiveNumber(value, fallback) {
@@ -141,6 +142,10 @@ export function parseConfig(queryString) {
   // A hand-built lineup carried in the URL (base64url blob, decoded by the shell, not
   // here — parseConfig stays codec-free). The alternative Event source to `event`.
   const lineup = (params.get('lineup') ?? '').trim();
+  // A Trainly train id (UUID) — the Trainly counterpart of `event`. Validated
+  // here rather than left to a 404, because a UUID also passes RaidPal's slug
+  // grammar and so must never be mistaken for one.
+  const trainly = trainlyId(params.get('trainly'));
   // Live Link: a Twitch login the Overlay resolves to the live/next train at load,
   // plus the optional per-train mapping blob (slug → settings diff; decoded by the
   // shell like `lineup`). The third — and most specific — Event source.
@@ -150,6 +155,7 @@ export function parseConfig(queryString) {
   const lang = (params.get('lang') ?? '').trim();
   return {
     event: event === '' ? null : event,
+    trainly,
     lineup: lineup === '' ? null : lineup,
     user: user === '' ? null : user,
     trains: trains === '' ? null : trains,
@@ -254,9 +260,10 @@ export function parseConfig(queryString) {
  */
 export function serializeConfig(config) {
   const params = new URLSearchParams();
-  // The three Event sources are mutually exclusive; the most specific intent wins:
-  // Live Link (user) beats a pinned event, which beats a hand-built lineup. Fixed
-  // emit order so serialize∘parse stays idempotent.
+  // The Event sources are mutually exclusive; the most specific intent wins:
+  // Live Link (user) beats a pinned Trainly train, then a pinned RaidPal event,
+  // then a hand-built lineup — the order sources/index.js resolves them in.
+  // Fixed emit order so serialize∘parse stays idempotent.
   if (config.user) {
     params.set('user', config.user);
     if (config.trains) params.set('trains', config.trains);
@@ -281,7 +288,8 @@ export function serializeConfig(config) {
     // them fields is the fix if that ever bites.
     if (config.lead !== 60) params.set('lead', String(config.lead));
     if (config.wholetrain) params.set('wholetrain', '1');
-  } else if (config.event) params.set('event', config.event);
+  } else if (config.trainly) params.set('trainly', config.trainly);
+  else if (config.event) params.set('event', config.event);
   else if (config.lineup) params.set('lineup', config.lineup);
   // Locale: emit whenever explicitly set. Even `lang=en` is semantically
   // meaningful because absent `lang` falls back to browser auto-detection.

@@ -80,9 +80,14 @@ export function formatAbsoluteTime(date, zone, locale = 'en-US') {
  * (a shared display name isn't proof), so they stay apart. The display-name fallback
  * fires ONLY when NEITHER Slot carries an id, so hand-built lineups (which may have
  * no ids) still merge by name. RaidPal occupied slots always carry ids.
+ *
+ * Open Slots merge only when both carry the same `booking` — the source's own
+ * booked slot a row was split from (Trainly sends one long slot as several
+ * rows). RaidPal sends no booking, so its Open Slots stay one Car each.
  */
 function mergeRuns(slots) {
   const sameBroadcaster = (a, b) => {
+    if (!a.occupied && !b.occupied) return a.booking != null && a.booking === b.booking;
     if (!a.occupied || !b.occupied) return false;
     const idA = a.broadcaster.id, idB = b.broadcaster.id;
     if (idA || idB) return idA === idB; // a present id is authoritative — both must match
@@ -102,6 +107,7 @@ function mergeRuns(slots) {
       starttime: slot.starttime,
       span: 1,
       occupied: slot.occupied,
+      booking: slot.booking ?? null,
       broadcaster: slot.broadcaster,
     });
   }

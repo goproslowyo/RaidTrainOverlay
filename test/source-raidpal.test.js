@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeEvent, fetchEventPayload } from '../src/raidpal-client.js';
+import { normalizeEvent, fetchEventPayload } from '../src/sources/raidpal.js';
 import { makeEventPayload } from './fixtures/event-payload.js';
 
 test('fetchEventPayload fetches the raw, un-normalized wire payload from the slug URL', async () => {
@@ -66,7 +66,7 @@ test('normalizeEvent throws when the payload has no event', () => {
 
 // ---- user endpoint (My Raid Trains) ----
 
-import { fetchUserPayload, normalizeUser, loadUser } from '../src/raidpal-client.js';
+import { fetchUserPayload, normalizeUser, loadUser } from '../src/sources/raidpal.js';
 import { makeUserPayload } from './fixtures/user-payload.js';
 
 test('fetchUserPayload fetches the raw wire payload from the user URL', async () => {

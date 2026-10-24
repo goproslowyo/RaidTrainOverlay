@@ -3,7 +3,7 @@
  * manual-lineup analogue of demo-event.js. Pure, DOM-free, runs in the Overlay and
  * in node:test alike. Turns the editor/wire MODEL into the normalized Event shape
  * buildTrain consumes, so a hand-built lineup is just a third Event source alongside
- * raidpal-client.normalizeEvent and demo-event.makeDemoEvent.
+ * event-wire.normalizeEvent and demo-event.makeDemoEvent.
  *
  * MODEL: { t:title, o:{n:name, i?:avatarUrl}, z:ianaZone, s:ISO-instant, d:[{h:handle, d:mins}] }
  *

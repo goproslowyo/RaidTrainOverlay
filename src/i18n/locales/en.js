@@ -42,7 +42,7 @@ export default {
 
   // ── Configurator (streamer-facing) ───────────────────────────────────────
   'configurator.title': 'RaidTrainOverlay — Configurator',
-  'configurator.sourceRaidpal': 'RaidPal event',
+  'configurator.sourceEvent': 'Event link',
   'configurator.sourceManual': 'Build by hand',
 
   // Configurator — "Build by hand" editor (the manual lineup builder).
@@ -76,9 +76,9 @@ export default {
   'configurator.manual.savedStreamers': 'Saved streamers',
   'configurator.manual.forget': 'Forget',
   'configurator.manual.addStreamer': 'Save a streamer for later',
-  'configurator.eventLabel': 'RaidPal event',
-  'configurator.eventPlaceholder': 'Paste your RaidPal event link',
-  'configurator.eventHint': "Paste your event's RaidPal link — the whole web address works. No RaidPal event? Switch to “Build by hand” above and type your DJs in yourself.",
+  'configurator.eventLabel': 'Event link',
+  'configurator.eventPlaceholder': 'Paste a RaidPal or Trainly event link',
+  'configurator.eventHint': 'Paste your event\'s link from RaidPal or Trainly — the whole web address works. No event online? Switch to “Build by hand” above and type your DJs in yourself.',
   'configurator.previewTitle': 'Overlay preview',
   'configurator.rollTitle': 'Roll the train across — freeze it in place to study (wheels keep turning), resume anytime',
   'configurator.rollIt': 'Roll it',
@@ -143,8 +143,7 @@ export default {
   'configurator.speedHint': 'Higher is faster. 1 is the default pace.',
   'configurator.refreshLabel': 'Auto-refresh (minutes)',
   'configurator.refreshPlaceholder': 'off',
-  'configurator.refreshHint': 'How often to re-check RaidPal for lineup changes. Blank or 0 = check once on load. Minimum 15 to stay easy on RaidPal.',
-
+  'configurator.refreshHint': 'How often to re-check the event for lineup changes. Blank or 0 = check once on load. Minimum 15 to stay easy on the services that host it.',
   'configurator.spotlightLabel': 'Spotlight broadcasters',
   'configurator.spotlightPlaceholder': 'DJ Alpha, DJ Charlie',
   'configurator.spotlightHint': "Comma-separated names to highlight with a glow. Capitalization doesn't matter.",
@@ -182,11 +181,10 @@ export default {
   'configurator.obsChanged': "Changed something? Copy the new URL and paste it back into the same Browser source's URL field.",
 
   // Configurator runtime status strings (interpolated)
-  'configurator.slugDemo': '✓ Built-in demo lineup — paste your RaidPal event link to go live',
+  'configurator.slugDemo': '✓ Built-in demo lineup — paste your event link to go live',
   'configurator.slugChecking': 'Checking…',
   'configurator.slugFound': '✓ Found event "{slug}"',
-  'configurator.slugNotFound': '✗ No RaidPal event "{slug}" — double-check the link.',
-
+  'configurator.slugNotFound': '✗ No {source} event "{slug}" — double-check the link.',
   // ── Configurator: app shell — header, profile menu, sidebar ──────────────
   'configurator.appName': 'Configurator',
   'configurator.menuProfiles': 'Profiles',
@@ -351,7 +349,7 @@ export default {
   'configurator.removeProfileHint': 'Removes this Profile and its Raid Train Configs from this browser. Presets are shared and stay.',
 
   // ── Configurator: the One-off link view ──────────────────────────────────
-  'configurator.oneOffSub': 'Build a single overlay link for any RaidPal event — or type a lineup in by hand. Nothing here touches your Profile, Presets or Live Link.',
+  'configurator.oneOffSub': 'Build a single overlay link for any RaidPal or Trainly event — or type a lineup in by hand. Nothing here touches your Profile, Presets or Live Link.',
   'configurator.lineupSourceAria': 'Lineup source',
   'configurator.overlayUrlAria': 'Overlay URL',
 
@@ -470,7 +468,7 @@ export default {
   'configurator.simpleSizeHint': 'Bigger than your webcam? Drag it down.',
   'configurator.openFieldLabel': 'Empty spots in the lineup',
   'configurator.openCheck2': 'Show them on the train',
-  'configurator.openHint2': 'RaidPal slots nobody has claimed yet.',
+  'configurator.openHint2': 'Slots nobody has claimed yet.',
   'configurator.playedLabel': 'Cars that have already played',
   'configurator.playedDim': 'Dim them',
   'configurator.playedHide': 'Take them off',
@@ -555,7 +553,7 @@ export default {
   'landing.navThemes': 'Themes',
   'landing.heroTitle': 'Your raid train, <span class="g">live on stream</span> — from one link.',
   'landing.heroLede': 'Paste it into OBS once. It finds whichever train you\'re running today, and every train after that, on its own.',
-  'landing.doors': 'Got a single <a href="https://raidpal.com">RaidPal</a> event? <a href="./configurator.html?event=">Build a one-off link</a>. No RaidPal? <a href="./configurator.html#manual">Build one by hand</a>.',
+  'landing.doors': 'Got a single <a href="https://raidpal.com">RaidPal</a> or <a href="https://www.trainlybynbhd.com">Trainly</a> event? <a href="./configurator.html?event=">Build a one-off link</a>. Neither? <a href="./configurator.html#manual">Build one by hand</a>.',
   'landing.exampleLoading': 'Loading a live example…',
   'landing.liveExample': 'Live example',
   'landing.boardKicker': 'Now boarding',

@@ -4,7 +4,7 @@ import { parseHTML } from 'linkedom';
 import { renderTrain } from '../src/train-renderer.js';
 import { THEMES, loadAllThemes } from '../src/themes/registry.js';
 import { buildTrain } from '../src/lineup-engine.js';
-import { normalizeEvent } from '../src/raidpal-client.js';
+import { normalizeEvent } from '../src/sources/raidpal.js';
 import { makeEventPayload } from './fixtures/event-payload.js';
 
 // The art is fetched on demand (#89) and `renderTrain` stays synchronous, so a

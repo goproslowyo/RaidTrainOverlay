@@ -4,6 +4,8 @@ import {
   cacheKey, writeCache, readCache, loadEventResilient, startEventFeed,
 } from '../src/event-feed.js';
 import { makeEventPayload } from './fixtures/event-payload.js';
+import { makeTrainlyPayload, TRAINLY_ID } from './fixtures/trainly-payload.js';
+import { TRAINLY } from '../src/sources/trainly.js';
 
 const MIN = 60_000;
 
@@ -271,4 +273,37 @@ test('startEventFeed serves cache on load but its scheduled poll force-fetches',
   await timers.tick();                 // scheduled poll
   assert.equal(counter.calls, 1);      // poll forced a real fetch
   feed.stop();
+});
+
+// ---- per-source feeds ----
+
+test('cacheKey keeps RaidPal keys where they were and namespaces other sources', () => {
+  assert.equal(cacheKey('lucky-13'), 'raidtrainoverlay.cache.v2.lucky-13');
+  assert.equal(cacheKey(TRAINLY_ID, TRAINLY), `raidtrainoverlay.cache.v2.trainly.${TRAINLY_ID}`);
+});
+
+test('loadEventResilient fetches through the given source and caches under its namespace', async () => {
+  const storage = fakeStorage();
+  let calledUrl;
+  const fetchImpl = async (url) => {
+    calledUrl = url;
+    return { ok: true, status: 200, json: async () => makeTrainlyPayload() };
+  };
+  const result = await loadEventResilient(TRAINLY_ID, { source: TRAINLY, fetchImpl, storage });
+  assert.match(calledUrl, /trainlybynbhd\.com\/api\/v1\/public\/overlay\/event\//);
+  // The source's own reader ran: split rows remember their Trainly slot.
+  assert.equal(result.event.slots[0].booking, 'trainly:1');
+  assert.ok(readCache(storage, TRAINLY_ID, TRAINLY));
+  assert.equal(readCache(storage, TRAINLY_ID), null);
+});
+
+test('startEventFeed follows the source it is handed', async () => {
+  const storage = fakeStorage();
+  const events = [];
+  const feed = startEventFeed(TRAINLY_ID, { refresh: 0 }, {
+    source: TRAINLY, fetchImpl: okFetch(makeTrainlyPayload()), storage, onEvent: (e) => events.push(e),
+  });
+  await feed.ready;
+  assert.equal(events.length, 1);
+  assert.equal(events[0].title, 'Overlay test train');
 });

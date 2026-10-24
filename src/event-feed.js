@@ -1,23 +1,24 @@
 /**
- * event-feed: the Overlay's resilience layer. Wraps raidpal-client
- * with a last-good cache per Event slug and an opt-in refresh poll. Cache-first:
+ * event-feed: the Overlay's resilience layer. Wraps an event source
+ * (sources/index.js — RaidPal unless told otherwise) with a last-good cache per
+ * Event id and an opt-in refresh poll. Cache-first:
  * within a freshness window the Overlay renders straight from cache and makes NO
  * API call; it only fetches when the cache is missing or stale, and on a live
  * failure falls back to the (stale) cache so a warm Train never blanks.
- * raidpal-client stays the pure fetch + normalize (the proxy swap
+ * The source modules stay the pure fetch + normalize (the proxy swap
  * point); the caching lives here and the schedule comes from backoff, which
  * owns the one delay curve all three feed readers share (#47).
  */
 
-import { fetchEventPayload, normalizeEvent } from './raidpal-client.js';
+import { RAIDPAL } from './sources/raidpal.js';
 import { nextPollDelayMs } from './backoff.js';
 
-const CACHE_PREFIX = 'raidtrainoverlay.cache.v2.'; // v2 entry shape: { payload, savedAt }
+// Each source owns its cache prefix; entries are { payload, savedAt } (v2).
 const DEFAULT_FRESH_MIN = 15; // cache-first window when ?refresh is off (aligns with the refresh floor)
 
-/** localStorage key for a slug's last-good entry. */
-export function cacheKey(slug) {
-  return CACHE_PREFIX + slug;
+/** localStorage key for an Event's last-good entry, namespaced by its source. */
+export function cacheKey(slug, source = RAIDPAL) {
+  return source.cachePrefix + slug;
 }
 
 /**
@@ -25,8 +26,8 @@ export function cacheKey(slug) {
  * passed in (injected clock) so cache-first freshness is testable. Storage is
  * injected (the page owns localStorage).
  */
-export function writeCache(storage, slug, payload, savedAt) {
-  storage.setItem(cacheKey(slug), JSON.stringify({ payload, savedAt }));
+export function writeCache(storage, slug, payload, savedAt, source = RAIDPAL) {
+  storage.setItem(cacheKey(slug, source), JSON.stringify({ payload, savedAt }));
 }
 
 /**
@@ -34,8 +35,8 @@ export function writeCache(storage, slug, payload, savedAt) {
  * corrupt, or the wrong shape. Never throws — a bad blob must not blank the
  * Overlay.
  */
-export function readCache(storage, slug) {
-  const raw = storage.getItem(cacheKey(slug));
+export function readCache(storage, slug, source = RAIDPAL) {
+  const raw = storage.getItem(cacheKey(slug, source));
   if (raw == null) return null;
   try {
     const entry = JSON.parse(raw);
@@ -57,11 +58,14 @@ export function readCache(storage, slug) {
  * fresh → always fetch, the network-first path) are injected; `force` skips the
  * freshness short-circuit so scheduled polls always fetch.
  *
+ * `source` (default RaidPal) picks the service, its reader and its cache.
+ *
  * Returns `{ event, payload, fromCache, fresh?, error? }`.
  */
-export async function loadEventResilient(slug, { fetchImpl, storage, clock = Date.now, freshMs = 0, force = false }) {
+export async function loadEventResilient(slug, { source = RAIDPAL, fetchImpl, storage, clock = Date.now, freshMs = 0, force = false }) {
+  const { fetchEventPayload, normalizeEvent } = source;
   if (!force && freshMs > 0) {
-    const cached = readCache(storage, slug);
+    const cached = readCache(storage, slug, source);
     if (cached && clock() - cached.savedAt < freshMs) {
       return { event: normalizeEvent(cached.payload), payload: cached.payload, fromCache: true, fresh: true };
     }
@@ -69,10 +73,10 @@ export async function loadEventResilient(slug, { fetchImpl, storage, clock = Dat
   try {
     const payload = await fetchEventPayload(slug, fetchImpl);
     const event = normalizeEvent(payload);
-    writeCache(storage, slug, payload, clock());
+    writeCache(storage, slug, payload, clock(), source);
     return { event, payload, fromCache: false };
   } catch (error) {
-    const cached = readCache(storage, slug);
+    const cached = readCache(storage, slug, source);
     if (cached == null) throw error;
     return { event: normalizeEvent(cached.payload), payload: cached.payload, fromCache: true, error };
   }
@@ -90,13 +94,14 @@ export async function loadEventResilient(slug, { fetchImpl, storage, clock = Dat
  * every poll); `onError(err)` fires once per live failure for logging. A
  * warm-cache fallback on a failed fetch counts as a failure for backoff but keeps
  * the last-good lineup on screen; a cold-start failure surfaces nothing and, when
- * polling, keeps retrying until RaidPal recovers.
+ * polling, keeps retrying until the source recovers.
  *
  * Returns `{ stop, ready }`: `stop()` cancels the pending poll; `ready` resolves
  * after the first load attempt settles (the shell ignores it; tests await it).
  */
 export function startEventFeed(slug, config, deps) {
   const {
+    source = RAIDPAL,
     fetchImpl,
     storage,
     clock = Date.now,
@@ -129,7 +134,7 @@ export function startEventFeed(slug, config, deps) {
 
   async function attempt(force) {
     try {
-      const r = await loadEventResilient(slug, { fetchImpl, storage, clock, freshMs, force });
+      const r = await loadEventResilient(slug, { source, fetchImpl, storage, clock, freshMs, force });
       if (r.error) {
         // Live fetch failed; the (stale) cache served. Render on the very first
         // load before reporting, so the error handler sees the Train is up. Counts

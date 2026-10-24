@@ -30,7 +30,7 @@ export default {
   // "en vivo" (LatAm) → "en directo" (Spain). The Live Link's own name carries
   // the term, so every string that says it has to be overridden together —
   // half-translating it would leave "Enlace en Vivo" beside "en directo".
-  'configurator.slugDemo': '✓ Programación de demostración incorporada — pega tu enlace de RaidPal para salir en directo',
+  'configurator.slugDemo': '✓ Programación de demostración incorporada — pega el enlace de tu evento para salir en directo',
   'configurator.chipLive': 'EN DIRECTO',
   'configurator.navLiveLink': 'Enlace en Directo',
   'configurator.llUrlAria': 'URL del Enlace en Directo',
@@ -42,7 +42,7 @@ export default {
   'configurator.cfgLinkHint': 'Un enlace directo solo para este tren. Tu Enlace en Directo recoge estos ajustes automáticamente — este solo hace falta para una fuente fijada a este tren concreto.',
   'configurator.defaultPresetTitle': 'Las nuevas Configs de raid train y tu Enlace en Directo parten de este Preajuste',
   'configurator.defaultPresetHint': 'Las nuevas Configs de raid train y tu Enlace en Directo parten de este Preajuste. Es lo mismo que la estrella en la <a href="#" data-act="goto-presets">Biblioteca de Preajustes</a>.',
-  'configurator.oneOffSub': 'Crea un único enlace de overlay para cualquier evento de RaidPal — o escribe una programación a mano. Nada de esto toca tu Perfil, tus Preajustes ni tu Enlace en Directo.',
+  'configurator.oneOffSub': 'Crea un único enlace de overlay para cualquier evento de RaidPal o Trainly — o escribe una programación a mano. Nada de esto toca tu Perfil, tus Preajustes ni tu Enlace en Directo.',
   'configurator.toastLiveLinkCopied': 'Enlace en Directo copiado — pégalo en OBS',
   'configurator.toastUpcomingOn': 'Tarjeta de espera activada — vuelve a copiar tu Enlace en Directo',
   'configurator.toastUpcomingOff': 'Tarjeta de espera desactivada — vuelve a copiar tu Enlace en Directo',

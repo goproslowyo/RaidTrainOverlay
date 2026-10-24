@@ -103,7 +103,7 @@ export const DESCRIPTIONS = {
 
   // Configurator — hero.
   'configurator.title': 'Page title of the Configurator tool.',
-  'configurator.sourceRaidpal': 'Toggle button: use a RaidPal event as the lineup source.',
+  'configurator.sourceEvent': 'Toggle button: use a pasted event link (RaidPal or Trainly) as the lineup source.',
   'configurator.sourceManual': 'Toggle button: build the lineup by hand (no RaidPal).',
   // Configurator — "Build by hand" editor.
   'configurator.manual.fieldTitle': 'Field label: the event title for a hand-built lineup.',
@@ -375,8 +375,8 @@ export const DESCRIPTIONS = {
   'configurator.sumMore': 'Summary chip counting further non-default settings, e.g. "+3 more". Keep {n}; very short.',
 
   // Landing — build paths + theme actions.
-  'configurator.eventLabel': 'Field label: the RaidPal event to load.',
-  'configurator.eventPlaceholder': 'Placeholder in the event field (a paste-your-RaidPal-link hint).',
+  'configurator.eventLabel': 'Field label: the event link to load (RaidPal or Trainly).',
+  'configurator.eventPlaceholder': 'Placeholder in the event field (a paste-your-link hint). Keep both service names, RaidPal and Trainly, untranslated.',
   'configurator.eventHint': 'Help text under the event field.',
   'configurator.previewTitle': 'Accessible title of the preview iframe.',
   'configurator.rollTitle': 'Tooltip on the "Roll it" preview button (explains roll/freeze/resume).',
@@ -479,7 +479,7 @@ export const DESCRIPTIONS = {
   'configurator.slugDemo': 'Status when the built-in demo event is loaded. Keep the ✓.',
   'configurator.slugChecking': 'Status while validating an event ("Checking…"). Keep the ellipsis.',
   'configurator.slugFound': 'Status when an event is found. Keep ✓ and {slug}.',
-  'configurator.slugNotFound': 'Status when no event matches. Keep ✗ and {slug}.',
+  'configurator.slugNotFound': 'Status when no event matches. Keep ✗, {slug}, and {source} (the service name: RaidPal or Trainly).',
 
   // Configurator — the Variant-D shell: view toggle + setup journey.
   'configurator.viewSimple': 'View-toggle label: the reduced Simple view. One word.',
@@ -527,7 +527,7 @@ export const DESCRIPTIONS = {
   'configurator.simpleSizeHint': 'Help under the size slider: bigger than your webcam? drag it down. Keep it playful.',
   'configurator.openFieldLabel': 'Simple-view field label for open slots, in plain words ("Empty spots in the lineup").',
   'configurator.openCheck2': 'Checkbox: show the open slots on the train.',
-  'configurator.openHint2': 'Help under it: RaidPal slots nobody has claimed yet.',
+  'configurator.openHint2': 'Help under it: slots nobody has claimed yet.',
   'configurator.playedLabel': 'Simple-view field label: cars whose slot is already over.',
   'configurator.playedDim': 'Option: dim the played cars. Short verb phrase.',
   'configurator.playedHide': 'Option: remove the played cars from the train. Short verb phrase.',
@@ -613,7 +613,7 @@ export const DESCRIPTIONS = {
   'landing.navThemes': 'Top-bar link to the theme preview page. Use the same word as configurator.themeLabel in your language.',
   'landing.heroTitle': 'Hero headline. HTML: keep the <span class="g"> around the phrase you want in gold — pick whichever part carries the punch in your language, it does not have to be the same words as English.',
   'landing.heroLede': 'Hero sub-line. The promise: paste once, it follows your whole schedule by itself.',
-  'landing.doors': 'The two secondary doors under the hero, one sentence. HTML: keep all three <a> tags and their hrefs. First link = build a link for ONE event you paste; second = build a lineup by typing names in yourself.',
+  'landing.doors': 'The two secondary doors under the hero, one sentence. HTML: keep all four <a> tags and their hrefs (RaidPal, Trainly, one-off, by hand). First link = build a link for ONE event you paste; second = build a lineup by typing names in yourself.',
   'landing.exampleLoading': 'Placeholder while the live overlay example loads.',
   'landing.liveExample': 'Caption before the theme name under the live example. Short.',
   'landing.boardKicker': 'Kicker over the board, in the voice of a station departures sign ("now boarding"). Tiny caps.',

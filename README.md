@@ -1,7 +1,7 @@
 # RaidTrainOverlay
 
-A stream overlay that turns a [RaidPal](https://raidpal.com) **raid train** into an
-animated train of streamer cars rolling across your scene — built for OBS, hosted on
+A stream overlay that turns a **raid train** from [RaidPal](https://raidpal.com) or
+[Trainly](https://www.trainlybynbhd.com) into an animated train of streamer cars rolling across your scene — built for OBS, hosted on
 GitHub Pages, no build step.
 
 The locomotive is the **organiser** — the conductor of the raid train; every booked slot is
@@ -32,8 +32,9 @@ stamp. Fifteen themes, from Classic Americana to 16-bit pixel art to a rainbow P
    canvas (e.g. 1920×1080). The overlay background is transparent, so it composites over
    your scene.
 
-Not your RaidPal account, or no RaidPal event at all? **One-off link** takes any event link,
-or lets you type a lineup in by hand.
+Not your RaidPal account, or your train is on Trainly? **One-off link** takes any RaidPal or
+Trainly event link, or lets you type a lineup in by hand. (Your username, My Raid Trains and
+the Live Link read your RaidPal profile, so they only know about RaidPal trains.)
 
 Settings live in **Presets** — saved bundles of look and motion with no event attached. Each
 train's **Raid Train Config** points at a Preset and overrides only what differs, so one tweak
@@ -45,7 +46,8 @@ All optional, set as query params (the Configurator writes these for you):
 
 | Param | Meaning |
 |---|---|
-| `event` | **Required.** RaidPal event slug. |
+| `event` | A RaidPal event slug. One of `event`, `trainly`, `lineup` or `user` is required. |
+| `trainly` | A Trainly train id — the UUID in a `trainlybynbhd.com/t/<id>` link. |
 | `lang` | Overlay language: `en`, `es-ES`, `es-MX`, `pt-BR`, `it`, `de`, `nl`, `da`, `lt`, `fr`. Localizes the on-screen words (NOW, OPEN, PLAYED, statuses) and uses a locale-aware clock. When omitted, the overlay intentionally uses Auto/browser detection. |
 | `theme` | `classic` (default), `flat`, `synthwave`, `ticket`, `wood`, `comic`, `departures`, `paper`, `tron`, `pixel`, `highvibes`, `jazz`, `bullet`, `lava`, `pride`; or `shuffle` to cycle the whole roster. |
 | `mode` | How the *train* moves: `pass` (one pass every `interval`) or `marquee` (continuous loop). Train only — the between-trains listing has its own shape knob, `upstyle`. |
@@ -93,8 +95,8 @@ It's a static site — no build, no server.
 3. Your overlay is live at `https://<you>.github.io/<repo>/overlay.html?event=…`.
 
 The bundled `.nojekyll` disables Jekyll processing, and all paths are relative, so it works
-under the project subpath as-is. The RaidPal API is fetched client-side from the served
-origin (it works the same from `github.io` as from `localhost`).
+under the project subpath as-is. The RaidPal and Trainly APIs are fetched client-side from the
+served origin (it works the same from `github.io` as from `localhost`).
 
 ## Languages
 
@@ -119,7 +121,7 @@ own image assets, verifying, registering): **[docs/authoring-a-theme.md](docs/au
 ## How it's built
 
 Plain ES modules and the DOM — no framework, no bundler. `overlay.html` wires
-config → a resilient RaidPal feed → the lineup model → the theme renderer. The domain
+config → a resilient event feed (RaidPal or Trainly, `src/sources/`) → the lineup model → the theme renderer. The domain
 vocabulary and core concepts are in [`CONTEXT.md`](CONTEXT.md).
 
 The tests need one dev dependency — `linkedom`, which gives the DOM-touching modules a
@@ -131,7 +133,7 @@ npm ci
 node --test
 ```
 
-That covers the pure logic (config, the RaidPal client, the lineup engine) and the
+That covers the pure logic (config, the event sources, the lineup engine) and the
 structure of the DOM modules — which rows render, how a Page turns, how a mount is
 retired. It does not cover anything measured: no DOM implementation has a layout engine,
 so `offsetWidth` and `getBoundingClientRect()` read 0. The Cell rule and the Train's art
@@ -142,4 +144,4 @@ The renderer's art is verified visually via the manual harness at
 
 ## License
 
-[MIT](LICENSE) © goproslowyo. Not affiliated with RaidPal.
+[MIT](LICENSE) © goproslowyo. Not affiliated with RaidPal or Trainly.

@@ -1,6 +1,6 @@
 /**
  * my-raid-trains: the Configurator's data layer for the My Raid Trains view.
- * Wraps raidpal-client's user + event fetches with a ~6h last-good cache and
+ * Wraps sources/raidpal's user + event fetches with a ~6h last-good cache and
  * fail-soft reads against the undocumented API: a failed read serves the stale
  * cache and reports the error — it is NEVER "you left the train" — and Event
  * detail fetches run one at a time with a pause, so a long train list doesn't
@@ -26,7 +26,7 @@
  * Refresh button, which does retry.
  */
 
-import { fetchUserPayload, fetchEventPayload, normalizeUser, normalizeEvent } from './raidpal-client.js';
+import { fetchUserPayload, fetchEventPayload, normalizeUser, normalizeEvent } from './sources/raidpal.js';
 import { retry, RETRY_ATTEMPTS } from './backoff.js';
 
 const CACHE_PREFIX = 'raidtrainoverlay.myraidtrains.v1.';

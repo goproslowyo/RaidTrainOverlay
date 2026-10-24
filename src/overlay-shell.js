@@ -1,7 +1,7 @@
 /**
  * overlay shell: thin wiring only — config → event-feed → lineup-engine →
  * train-renderer. The feed owns fetch resilience: it renders from a
- * last-good cache when RaidPal is down and, with ?refresh, re-renders on a
+ * last-good cache when the event source (RaidPal, Trainly) is down and, with ?refresh, re-renders on a
  * lineup change. Both failure paths log one clear console error; a cold start
  * with no cache renders nothing (an OBS browser source must never show broken UI).
  *
@@ -12,6 +12,7 @@
  */
 import { parseConfig } from './config.js';
 import { startEventFeed } from './event-feed.js';
+import { eventRefFromConfig } from './sources/index.js';
 import { startLiveLinkFeed } from './live-link-feed.js';
 import { filterUpcoming, shouldSelfReload } from './live-link.js';
 import { renderUpcomingCard, retireUpcomingCard } from './upcoming-card.js';
@@ -25,6 +26,8 @@ import { makeManualEvent } from './manual-lineup.js';
 import { resolveLocale, loadMessages, makeT } from './i18n/index.js';
 
 const config = parseConfig(window.location.search);
+// Which pinned event source this URL names (?trainly= or ?event=), if any.
+const eventRef = eventRefFromConfig(config);
 const LOADED_AT = Date.now(); // page age, for the Live Link idle self-reload
 // Preview/showcase (?preview=1): a static, centred Train (no traversal) for the
 // Configurator's live preview and for screenshotting an overlay. Read raw so it
@@ -72,8 +75,8 @@ container.style.setProperty('--train-pos', String(config.height / 100));
 // --train-height baseline by this; inherits down to the Train SVG.
 container.style.setProperty('--train-scale', String(config.scale));
 
-if (!config.event && !config.lineup && !config.user) {
-  console.error('RaidTrainOverlay: missing required ?event=<slug>, ?lineup=<blob>, or ?user=<login> query param — nothing to render.');
+if (!eventRef && !config.lineup && !config.user) {
+  console.error('RaidTrainOverlay: missing required ?event=<slug>, ?trainly=<train id>, ?lineup=<blob>, or ?user=<login> query param — nothing to render.');
 } else {
   // The most recent Event + its rendered view. The feed re-renders on a lineup
   // change; the time tick re-derives from it; theme=shuffle re-renders with a
@@ -154,8 +157,8 @@ if (!config.event && !config.lineup && !config.user) {
     // Live Link: the most specific source wins — one URL keyed to a login that
     // auto-resolves the live/next train. The feed owns which train renders and
     // its effective (mapping-merged) config; the shell just applies each switch.
-    if (config.event || config.lineup) {
-      console.warn('RaidTrainOverlay: ?user= (Live Link) overrides ?event=/?lineup= — ignoring them.');
+    if (eventRef || config.lineup) {
+      console.warn('RaidTrainOverlay: ?user= (Live Link) overrides ?event=/?trainly=/?lineup= — ignoring them.');
     }
     startLiveLinkFeed(window.location.search, {
       fetchImpl: globalThis.fetch.bind(globalThis),
@@ -221,15 +224,17 @@ if (!config.event && !config.lineup && !config.user) {
         console.error(`RaidTrainOverlay: Live Link for "${config.user}" — ${state}.`, err);
       },
     });
-  } else if (config.event === DEMO_SLUG) {
+  } else if (eventRef?.source.key === 'raidpal' && eventRef.id === DEMO_SLUG) {
     // Built-in demo lineup (event=demo): a contrived Event rendered with no RaidPal
     // fetch — so the preview/landing page always has something live-looking to show.
     // Spotlight the demo VIPs unless the viewer set their own spotlight.
     if (config.spotlight.length === 0) config.spotlight = DEMO_SPOTLIGHT;
     current = { event: makeDemoEvent(new Date()), view: null };
     render();
-  } else if (config.event) {
-    startEventFeed(config.event, config, {
+  } else if (eventRef) {
+    const { source, id } = eventRef;
+    startEventFeed(id, config, {
+      source,
       fetchImpl: globalThis.fetch.bind(globalThis),
       storage: window.localStorage,
       onEvent(event) {
@@ -238,12 +243,12 @@ if (!config.event && !config.lineup && !config.user) {
       },
       onError(err) {
         const state = current ? 'showing the last-good lineup' : 'nothing rendered yet';
-        console.error(`RaidTrainOverlay: RaidPal fetch for "${config.event}" failed — ${state}.`, err);
+        console.error(`RaidTrainOverlay: ${source.label} fetch for "${id}" failed — ${state}.`, err);
       },
     });
   } else {
     // Hand-built lineup (?lineup=): decode the URL blob and synthesize the Event with
-    // NO RaidPal fetch — the same synchronous render path as the demo. A bad/oversized
+    // NO fetch — the same synchronous render path as the demo. A bad/oversized
     // blob decodes to null and renders nothing (never broken UI), as the codec promises.
     const model = decodeLineup(config.lineup);
     if (!model) {

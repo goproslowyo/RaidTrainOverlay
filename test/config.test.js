@@ -25,7 +25,7 @@ test('parseConfig ignores unknown and malformed params', () => {
   const config = parseConfig('?event=trainwreck-lucky-13&bogus=1&%%%');
   assert.equal(config.event, 'trainwreck-lucky-13');
   assert.deepEqual(Object.keys(config), [
-    'event', 'lineup', 'user', 'trains', 'lead', 'wholetrain',
+    'event', 'trainly', 'lineup', 'user', 'trains', 'lead', 'wholetrain',
     'upcoming', 'uppos', 'upop', 'upcycle', 'upscroll', 'upstyle', 'uponly', 'upgap',
     'lang', 'mode', 'interval', 'speed', 'track', 'trackfadein', 'trackfadeout', 'scale',
     'openslots', 'spotlight', 'tz', 'height', 'hidefinished', 'enginedim', 'refresh', 'theme',
@@ -515,4 +515,27 @@ test('lead and wholetrain survive serialize∘parse, and lead is clamped not dro
   // Neither knob means anything without a Turn to follow.
   assert.ok(!serializeConfig(parseConfig('?event=foo&lead=180&wholetrain=1')).includes('lead'));
   assert.ok(!serializeConfig(parseConfig('?event=foo&wholetrain=1')).includes('wholetrain'));
+});
+
+// ---- trainly= (the Trainly event source) ----
+
+const TRAINLY_ID = '98195170-714e-4a04-93f7-289cd937551f';
+
+test('parseConfig reads trainly= as a lowercased train UUID, and rejects anything else', () => {
+  assert.equal(parseConfig(`?trainly=${TRAINLY_ID}`).trainly, TRAINLY_ID);
+  assert.equal(parseConfig(`?trainly=${TRAINLY_ID.toUpperCase()}`).trainly, TRAINLY_ID);
+  assert.equal(parseConfig('?trainly=trainwreck-lucky-13').trainly, null);
+  assert.equal(parseConfig('?trainly=').trainly, null);
+  assert.equal(parseConfig('').trainly, null);
+});
+
+test('serializeConfig emits trainly=, which beats event= and lineup= but not user=', () => {
+  assert.equal(serializeConfig(parseConfig(`?trainly=${TRAINLY_ID}`)), `trainly=${TRAINLY_ID}`);
+  const overEvent = serializeConfig(parseConfig(`?event=foo&lineup=ABC&trainly=${TRAINLY_ID}`));
+  assert.equal(overEvent, `trainly=${TRAINLY_ID}`);
+  const underUser = serializeConfig(parseConfig(`?user=goproflowyo&trainly=${TRAINLY_ID}`));
+  assert.equal(underUser, 'user=goproflowyo');
+  // serialize∘parse is idempotent with the knobs riding along.
+  const q = serializeConfig(parseConfig(`?trainly=${TRAINLY_ID}&theme=tron&refresh=20`));
+  assert.equal(serializeConfig(parseConfig(q)), q);
 });

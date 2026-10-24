@@ -134,7 +134,7 @@ function renderWindow(event, windows, now) {
 
 /**
  * Which train the Live Link shows now. `events` are normalized Event
- * summaries (raidpal-client's normalizeUser output — Date times, ascending
+ * summaries (sources/raidpal's normalizeUser output — Date times, ascending
  * or not; sorted here).
  *
  *   live — the streamer's own turn is running (or, with no lineup to go on, the
