@@ -6,6 +6,25 @@ All notable changes to RaidTrainOverlay are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-10-24
+
+### Added
+- Trainly support. An overlay URL with `trainly=<train id>` shows a train
+  from [Trainly](https://www.trainlybynbhd.com). The train id is the UUID in a
+  Trainly train link (`trainlybynbhd.com/t/<id>`).
+- The One-off link field accepts a Trainly train link as well as a RaidPal
+  event link, and builds the matching overlay URL.
+
+### Changed
+- When Trainly splits one long open slot into several rows, the overlay shows
+  it as a single OPEN car instead of one car per row.
+- Text on the landing page, preview page and One-off view no longer assumes
+  every train comes from RaidPal. Setup, My Raid Trains and the Live Link still
+  name RaidPal, because they read your RaidPal profile. Trainly trains can only
+  be used through a One-off or pinned link for now.
+- The RaidPal client moved from `src/raidpal-client.js` to `src/sources/`.
+  Existing `event=` links and cached lineups keep working.
+
 ## [0.14.0] - 2026-09-09
 
 ### Changed
@@ -701,7 +720,8 @@ for an OBS browser source. Static hosting on GitHub Pages, no build step.
 - A cache-first RaidPal client resilient to transient fetch failures, and a GitHub
   Pages landing page with a live deployed-commit stamp in the footer.
 
-[Unreleased]: https://github.com/goproslowyo/RaidTrainOverlay/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/goproslowyo/RaidTrainOverlay/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/goproslowyo/RaidTrainOverlay/releases/tag/v0.15.0
 [0.14.0]: https://github.com/goproslowyo/RaidTrainOverlay/releases/tag/v0.14.0
 [0.13.1]: https://github.com/goproslowyo/RaidTrainOverlay/releases/tag/v0.13.1
 [0.13.0]: https://github.com/goproslowyo/RaidTrainOverlay/releases/tag/v0.13.0
