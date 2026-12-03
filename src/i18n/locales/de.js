@@ -101,6 +101,7 @@ export default {
   'configurator.theme.bullet': 'Anime-Schnellzug',
   'configurator.theme.lava': 'Lavalampe',
   'configurator.theme.pride': 'Pride',
+  'configurator.theme.filmstrip': 'Filmstreifen',
   'configurator.theme.trainly-nightline': 'Trainly Nightline',
   'configurator.theme.shuffle': '🔀 Zufall — alle Designs durchwechseln',
   'configurator.themeHint': 'Der Kunststil, der deinen Zug zeichnet. <strong>Zufall</strong> rotiert das gesamte Aufgebot — bei jeder Vorbeifahrt ein frisches Design (oder im Marquee-Modus alle paar Minuten).',

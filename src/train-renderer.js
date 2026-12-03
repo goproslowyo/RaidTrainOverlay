@@ -249,7 +249,7 @@ const MARQUEE_GAP_VW = 0.04;
  * by exactly one repeating unit (copy + gap) per loop — at the loop point the
  * next copy occupies the first one's start position, so the jump is invisible.
  */
-function applyMode(doc, track, config, buildCopy) {
+function applyMode(doc, track, config, buildCopy, marqueeGap) {
   // The mount's own window: the Mode's geometry is measured against the scene
   // this Track was built into, not whatever page happens to be global.
   const view = doc.defaultView ?? window;
@@ -295,9 +295,14 @@ function applyMode(doc, track, config, buildCopy) {
   const velocity = BASE_VELOCITY_VW_PER_SEC * viewportWidth * speed;
 
   if (config?.mode === 'marquee') {
-    const gapPx = MARQUEE_GAP_VW * viewportWidth;
-    track.style.gap = `${MARQUEE_GAP_VW * 100}vw`;
-    const unitWidth = track.getBoundingClientRect().width + gapPx;
+    // A connected ribbon can opt into zero spacing between copies. Other
+    // themes keep the established 4vw gap. Never let zero layout width create
+    // an unbounded copy count in a hidden/constructed document.
+    const gapVw = Number.isFinite(marqueeGap) && marqueeGap >= 0 ? marqueeGap : MARQUEE_GAP_VW;
+    const gapPx = gapVw * viewportWidth;
+    track.style.gap = `${gapVw * 100}vw`;
+    const measuredWidth = track.getBoundingClientRect().width;
+    const unitWidth = measuredWidth > 0 ? measuredWidth + gapPx : Math.max(viewportWidth || 1, 1);
     const copies = Math.max(2, Math.ceil(viewportWidth / unitWidth) + 1);
     for (let i = 1; i < copies; i += 1) track.appendChild(buildCopy());
     let marqueeCss = `
@@ -544,7 +549,7 @@ export function renderTrain(train, container, config) {
   if (rails) stage.appendChild(rails);
   stage.appendChild(track);
   container.appendChild(stage);
-  const timing = applyMode(doc, track, config, buildCopy);
+  const timing = applyMode(doc, track, config, buildCopy, theme.marqueeGap);
   // Resolved once, from THIS Stage's Document, so the epoch and the read that
   // measures against it can never turn out to be two different clocks.
   const now = stageClock(doc);

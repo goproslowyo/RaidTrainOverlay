@@ -418,6 +418,7 @@ export const DESCRIPTIONS = {
   'configurator.theme.lava': 'Theme name: a psychedelic lava lamp. Translate "lava lamp" with the local term.',
   'configurator.theme.trainly-nightline': 'Theme name: Trainly Nightline, a branded midnight train with flames on the current scheduled coach. Keep the proper name unchanged.',
   'configurator.theme.pride': 'Theme name: an LGBTQ+ Pride rainbow-parade train. Use the local term for the Pride movement (es Orgullo, pt Orgulho, it Orgoglio, fr Fierté); keep "Pride" where that loanword is standard (de/nl/da/lt). NOT the emotion — the LGBTQ+ celebration.',
+  'configurator.theme.filmstrip': 'Theme name: a moving strip of photographic film, with a streamer portrait in each frame and perforated edges. Translate the photographic medium, not a movie title.',
   'configurator.theme.shuffle': 'Theme option: cycle through every theme. Keep the 🔀 emoji.',
   'configurator.themeHint': 'Help text under the theme picker. Contains <strong>Shuffle</strong> — keep the tag; translate "Shuffle" to match the shuffle option.',
   // Configurator — look sliders.

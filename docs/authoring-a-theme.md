@@ -48,6 +48,7 @@ export default { key, ensureStyles, build, buildTrack, foot };
 | `build(train, opts)` | ✅ | Build the train art once out of `opts.doc` (never the global `document`); return a **handle** `{ node, update, afterAttach }`. |
 | `foot` | ✅ | The Theme's **baseline** — where its floor sits, as a fraction of the train height, or a function of `{ maxTimeLines }` when the box height is content-driven (section 5). Omitting it falls back to `1` (the pre-baseline behaviour), which is a silent per-Theme drift — every shipped Theme declares one. |
 | `buildTrack(opts)` | optional | Return the stationary rail/ground the train rolls over, built out of `opts.doc`, or omit it. |
+| `marqueeGap` | optional | Nonnegative fraction of viewport width between repeated trains; defaults to `0.04`. Set `0` for connected art such as Filmstrip. Pass/preview behavior is unchanged. |
 
 ### Take your Document from the caller, never the global
 
@@ -377,6 +378,10 @@ Two things are still written by hand, because the site has no build step:
   [`test/theme-registry.test.js`](../test/theme-registry.test.js) goes red if either page
   is missing a roster key, so a forgotten one is a failing build rather than a Theme
   nobody can find.
+
+When adding a roster member, also extend the explicit `EXPECTED` list in
+`test/theme-registry.test.js` and the roster count in `test/theme-lazy.test.js`.
+New translation keys need descriptions in `src/i18n/context.js`.
 
 Unknown keys — a stale URL naming a Theme that no longer exists — still fall back to
 `classic`, so a half-registered Theme degrades gracefully rather than blanking the

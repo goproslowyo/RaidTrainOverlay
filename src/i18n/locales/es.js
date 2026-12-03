@@ -109,6 +109,7 @@ export default {
   'configurator.theme.bullet': 'Tren bala anime',
   'configurator.theme.lava': 'Lámpara de lava',
   'configurator.theme.pride': 'Orgullo',
+  'configurator.theme.filmstrip': 'Tira de película',
   'configurator.theme.trainly-nightline': 'Trainly Nightline',
   'configurator.theme.shuffle': '🔀 Aleatorio — rota por todos los temas',
   'configurator.themeHint': 'El estilo artístico que pinta tu tren. <strong>Aleatorio</strong> rota toda la colección — un tema nuevo en cada pasada (o cada pocos minutos en modo marquesina).',

@@ -22,6 +22,7 @@ import jazz from '../src/themes/jazz.js';
 import bullet from '../src/themes/bullet.js';
 import lava from '../src/themes/lava.js';
 import pride from '../src/themes/pride.js';
+import filmstrip from '../src/themes/filmstrip.js';
 import starter from '../src/themes/starter/index.js';
 import nightline from '../src/themes/trainly-nightline/index.js';
 
@@ -44,7 +45,7 @@ const EXPECTED = [
   ['classic', classic], ['flat', flat], ['synthwave', synthwave], ['ticket', ticket],
   ['wood', wood], ['comic', comic], ['departures', departures], ['paper', paper],
   ['tron', tron], ['pixel', pixel], ['highvibes', highvibes], ['jazz', jazz],
-  ['bullet', bullet], ['lava', lava], ['pride', pride], ['trainly-nightline', nightline], ['starter', starter],
+  ['bullet', bullet], ['lava', lava], ['pride', pride], ['filmstrip', filmstrip], ['trainly-nightline', nightline], ['starter', starter],
 ];
 const expected = Object.fromEntries(EXPECTED);
 
