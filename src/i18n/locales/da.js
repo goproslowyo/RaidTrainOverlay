@@ -101,6 +101,7 @@ export default {
   'configurator.theme.bullet': 'Anime-lyntog',
   'configurator.theme.lava': 'Lavalampe',
   'configurator.theme.pride': 'Pride',
+  'configurator.theme.trainly-nightline': 'Trainly Nightline',
   'configurator.theme.shuffle': '🔀 Bland — skift mellem alle temaer',
   'configurator.themeHint': 'Den kunststil, der maler dit tog. <strong>Bland</strong> roterer hele samlingen — et nyt tema hver passage (eller hvert par minutter i marquee).',
 

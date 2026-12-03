@@ -23,6 +23,7 @@ import bullet from '../src/themes/bullet.js';
 import lava from '../src/themes/lava.js';
 import pride from '../src/themes/pride.js';
 import starter from '../src/themes/starter/index.js';
+import nightline from '../src/themes/trainly-nightline/index.js';
 
 // The roster used to be spelled out four times — the renderer's map, config's
 // enum, settings-schema's option keys, and the pages' chips — with nothing
@@ -43,7 +44,7 @@ const EXPECTED = [
   ['classic', classic], ['flat', flat], ['synthwave', synthwave], ['ticket', ticket],
   ['wood', wood], ['comic', comic], ['departures', departures], ['paper', paper],
   ['tron', tron], ['pixel', pixel], ['highvibes', highvibes], ['jazz', jazz],
-  ['bullet', bullet], ['lava', lava], ['pride', pride], ['starter', starter],
+  ['bullet', bullet], ['lava', lava], ['pride', pride], ['trainly-nightline', nightline], ['starter', starter],
 ];
 const expected = Object.fromEntries(EXPECTED);
 
@@ -105,7 +106,7 @@ test('the Configurator\'s Theme grid has a swatch for every roster key', () => {
   const grid = read('configurator.html').split('const THEME_SWATCHES = {')[1]?.split('};')[0];
   assert.ok(grid, 'the THEME_SWATCHES block moved');
   for (const key of THEME_KEYS) {
-    assert.match(grid, new RegExp(`^\\s*${key}: \\[`, 'm'), `the Theme grid has no swatch for ${key}`);
+    assert.match(grid, new RegExp(`^\\s*['\"]?${key}['\"]?: \\[`, 'm'), `the Theme grid has no swatch for ${key}`);
   }
 });
 
@@ -142,7 +143,7 @@ test('the registry declares its Themes lazily, so a page wanting keys pays no ar
   // string is not statically analysable, so nothing — a bundler, a future build
   // step, a human grepping for who uses a Theme file — could find them.
   for (const key of THEME_KEYS.filter((k) => k !== 'shuffle')) {
-    assert.match(src, new RegExp(`${key}: \\(\\) => import\\('\\./${key}(\\.js|/index\\.js)'\\)`),
+    assert.match(src, new RegExp(`['\"]?${key}['\"]?: \\(\\) => import\\('\\./${key}(\\.js|/index\\.js)'\\)`),
       `${key} is not declared as a full, greppable import() specifier`);
   }
 });

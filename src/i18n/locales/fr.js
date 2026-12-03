@@ -101,6 +101,7 @@ export default {
   'configurator.theme.bullet': 'Train rapide anime',
   'configurator.theme.lava': 'Lampe à lave',
   'configurator.theme.pride': 'Fierté',
+  'configurator.theme.trainly-nightline': 'Trainly Nightline',
   'configurator.theme.shuffle': '🔀 Aléatoire — fait défiler tous les thèmes',
   'configurator.themeHint': 'Le style graphique qui habille ton train. <strong>Aléatoire</strong> fait tourner tout le répertoire — un nouveau thème à chaque passage (ou toutes les quelques minutes en mode marquee).',
 

@@ -101,6 +101,7 @@ export default {
   'configurator.theme.bullet': 'Anime-kogeltrein',
   'configurator.theme.lava': 'Lavalamp',
   'configurator.theme.pride': 'Pride',
+  'configurator.theme.trainly-nightline': 'Trainly Nightline',
   'configurator.theme.shuffle': '🔀 Shuffle — wissel door alle thema\'s',
   'configurator.themeHint': 'De kunststijl die je trein schildert. <strong>Shuffle</strong> draait de hele reeks door — een vers thema bij elke passage (of elke paar minuten in marquee).',
 

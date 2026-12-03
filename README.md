@@ -7,7 +7,9 @@ GitHub Pages, no build step.
 The locomotive is the **organiser** — the conductor of the raid train; every booked slot is
 a coach with its broadcaster's avatar and name (the streamer who kicks things off rides the
 first coach), the **NOW** marker rides whoever's live, and departed slots get a **PLAYED**
-stamp. Fifteen themes, from Classic Americana to 16-bit pixel art to a rainbow Pride parade.
+stamp. Sixteen themes, from Classic Americana to 16-bit pixel art to a rainbow Pride parade.
+Trainly Nightline adds midnight-blue coaches with warm windows and animated flames on the
+current scheduled slot. The fire and embers stop animating when reduced motion is requested.
 
 **▶ [Open the app](https://goproslowyo.github.io/RaidTrainOverlay/)** &nbsp;·&nbsp;
 [Preview it](https://goproslowyo.github.io/RaidTrainOverlay/preview.html) &nbsp;·&nbsp;
@@ -49,7 +51,7 @@ All optional, set as query params (the Configurator writes these for you):
 | `event` | A RaidPal event slug. One of `event`, `trainly`, `lineup` or `user` is required. |
 | `trainly` | A Trainly train id — the UUID in a `trainlybynbhd.com/t/<id>` link. |
 | `lang` | Overlay language: `en`, `es-ES`, `es-MX`, `pt-BR`, `it`, `de`, `nl`, `da`, `lt`, `fr`. Localizes the on-screen words (NOW, OPEN, PLAYED, statuses) and uses a locale-aware clock. When omitted, the overlay intentionally uses Auto/browser detection. |
-| `theme` | `classic` (default), `flat`, `synthwave`, `ticket`, `wood`, `comic`, `departures`, `paper`, `tron`, `pixel`, `highvibes`, `jazz`, `bullet`, `lava`, `pride`; or `shuffle` to cycle the whole roster. |
+| `theme` | `classic` (default), `flat`, `synthwave`, `ticket`, `wood`, `comic`, `departures`, `paper`, `tron`, `pixel`, `highvibes`, `jazz`, `bullet`, `lava`, `pride`, `trainly-nightline`; or `shuffle` to cycle the whole roster. |
 | `mode` | How the *train* moves: `pass` (one pass every `interval`) or `marquee` (continuous loop). Train only — the between-trains listing has its own shape knob, `upstyle`. |
 | `speed`, `interval` | Traversal speed; minutes between passes. |
 | `track` | `periodic` (default) fades the rails/scenery out between passes so the overlay goes fully empty until the next one rolls in — nothing lingers with no train; `always` keeps them on screen the whole time (a persistent lower-third). Pass mode only. |

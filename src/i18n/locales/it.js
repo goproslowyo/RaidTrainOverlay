@@ -101,6 +101,7 @@ export default {
   'configurator.theme.bullet': 'Treno proiettile anime',
   'configurator.theme.lava': 'Lampada lava',
   'configurator.theme.pride': 'Orgoglio',
+  'configurator.theme.trainly-nightline': 'Trainly Nightline',
   'configurator.theme.shuffle': '🔀 Shuffle — alterna tutti i temi',
   'configurator.themeHint': 'Lo stile grafico che dipinge il tuo treno. <strong>Shuffle</strong> fa ruotare l\'intera collezione — un tema nuovo a ogni passaggio (o ogni pochi minuti in modalità marquee).',
 

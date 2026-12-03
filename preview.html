@@ -120,7 +120,7 @@
     // GitHub Pages subpath). The demo lineup renders with no RaidPal fetch, so it never 404s.
     const OVERLAY_BASE = new URL('overlay.html', window.location.href).href;
     const DEMO_EVENT = 'demo';
-    // [key, chip label] for the fifteen options — fourteen Themes + Shuffle (the default).
+    // [key, chip label] for the shipped Themes + Shuffle (the default).
     const THEMES = [
       ['shuffle', '🔀 Shuffle'], ['classic', 'Classic Americana'], ['flat', 'Flat'],
       ['synthwave', 'Synthwave'], ['ticket', 'Vintage Ticket'], ['wood', 'Wooden Toy'],
@@ -128,6 +128,7 @@
       ['tron', 'Tron'], ['pixel', '16-bit Pixel'], ['highvibes', 'High Vibes'],
       ['jazz', 'Jazz Vinyl'], ['bullet', 'Anime Bullet Train'], ['lava', 'Lava Lamp'],
       ['pride', 'Pride'],
+      ['trainly-nightline', 'Trainly Nightline'],
     ];
     const KEYS = THEMES.map(([k]) => k);
     const $ = (id) => document.getElementById(id);

@@ -115,6 +115,7 @@ export default {
   'configurator.theme.bullet': 'Anime greitasis traukinys',
   'configurator.theme.lava': 'Lavos lempa',
   'configurator.theme.pride': 'Pride',
+  'configurator.theme.trainly-nightline': 'Trainly Nightline',
   'configurator.theme.shuffle': '🔀 Maišymas — sukti visas temas',
   'configurator.themeHint': 'Meno stilius, kuriuo nupiešiamas tavo traukinys. <strong>Maišymas</strong> sukioja visą rinkinį — kaskart kita tema (arba kas kelias minutes slankiojimo režimu).',
 

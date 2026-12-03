@@ -29,7 +29,7 @@ test('nothing is loaded until something asks — which is the entire saving', ()
   // strings would pay 127 KB for pictures it never paints, which is the whole
   // of #89. This is that property, stated as an assertion.
   assert.deepEqual(Object.keys(THEMES), []);
-  assert.equal(Object.keys(THEME_LOADERS).length, 16, 'the roster is still declared in full');
+  assert.equal(Object.keys(THEME_LOADERS).length, 17, 'the roster is still declared in full');
   assert.equal(isThemeLoaded('wood'), false);
 });
 

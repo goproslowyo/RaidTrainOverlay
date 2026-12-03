@@ -111,6 +111,7 @@ export default {
   'configurator.theme.bullet': 'Trem-bala anime',
   'configurator.theme.lava': 'Lâmpada de lava',
   'configurator.theme.pride': 'Orgulho',
+  'configurator.theme.trainly-nightline': 'Trainly Nightline',
   'configurator.theme.shuffle': '🔀 Aleatório — alterna todos os temas',
   'configurator.themeHint': 'O estilo de arte que pinta seu trem. <strong>Aleatório</strong> percorre a lista inteira — um tema novo a cada passagem (ou a cada poucos minutos no modo letreiro).',
 

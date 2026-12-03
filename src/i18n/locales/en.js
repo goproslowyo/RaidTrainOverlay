@@ -118,6 +118,7 @@ export default {
   'configurator.theme.bullet': 'Anime bullet train',
   'configurator.theme.lava': 'Lava lamp',
   'configurator.theme.pride': 'Pride',
+  'configurator.theme.trainly-nightline': 'Trainly Nightline',
   'configurator.theme.shuffle': '🔀 Shuffle — cycle every theme',
   'configurator.themeHint': 'The art style that paints your train. <strong>Shuffle</strong> rotates the whole roster — a fresh theme each pass (or every few minutes in marquee).',
 

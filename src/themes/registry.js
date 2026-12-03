@@ -63,6 +63,7 @@ export const THEME_LOADERS = {
   bullet: () => import('./bullet.js'),
   lava: () => import('./lava.js'),
   pride: () => import('./pride.js'),
+  'trainly-nightline': () => import('./trainly-nightline/index.js'),
   starter: () => import('./starter/index.js'),
 };
 
