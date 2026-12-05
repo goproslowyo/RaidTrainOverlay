@@ -6,6 +6,24 @@ All notable changes to RaidTrainOverlay are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-04
+
+### Added
+- Trainly Nightline theme (`theme=trainly-nightline`), contributed by mrkoopz of
+  Trainly. Midnight-blue coaches with animated flames on the current slot. It
+  carries Trainly branding, so `theme=shuffle` never picks it; choose it by name.
+- Filmstrip theme (`theme=filmstrip`), contributed by mrkoopz of Trainly. Each
+  streamer is a frame on a continuous strip of film. It is part of the shuffle
+  rotation.
+- Themes can set `marqueeGap` to change the space between train copies in
+  marquee mode. Filmstrip uses 0 so the film runs unbroken. Other themes keep
+  the existing gap.
+
+### Fixed
+- The High Vibes theme stuttered in OBS, dropping to about 24 fps with long
+  trains. Its plant art is now drawn as images instead of hundreds of vector
+  shapes per car.
+
 ## [0.15.0] - 2026-10-24
 
 ### Added
@@ -720,7 +738,8 @@ for an OBS browser source. Static hosting on GitHub Pages, no build step.
 - A cache-first RaidPal client resilient to transient fetch failures, and a GitHub
   Pages landing page with a live deployed-commit stamp in the footer.
 
-[Unreleased]: https://github.com/goproslowyo/RaidTrainOverlay/compare/v0.15.0...HEAD
+[Unreleased]: https://github.com/goproslowyo/RaidTrainOverlay/compare/v0.16.0...HEAD
+[0.16.0]: https://github.com/goproslowyo/RaidTrainOverlay/releases/tag/v0.16.0
 [0.15.0]: https://github.com/goproslowyo/RaidTrainOverlay/releases/tag/v0.15.0
 [0.14.0]: https://github.com/goproslowyo/RaidTrainOverlay/releases/tag/v0.14.0
 [0.13.1]: https://github.com/goproslowyo/RaidTrainOverlay/releases/tag/v0.13.1
