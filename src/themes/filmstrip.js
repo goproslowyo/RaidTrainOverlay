@@ -4,6 +4,7 @@
  * Sprockets are actual transparent cutouts, not background-coloured rectangles.
  * No undulate: independent car motion would tear the connected film edges apart.
  * The host owns all travel; this theme needs no timers, observers or teardown.
+ * Original SVG artwork by mrkoopz of Trainly (MIT).
  */
 import { esc, initials, fitAll, toVehicles, themeT, SVG_NS } from './shared-svg.js';
 
