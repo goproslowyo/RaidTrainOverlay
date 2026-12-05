@@ -41,12 +41,10 @@ const STYLE_ID = 'rt-theme-highvibes2-style';
 const rng = (s) => { const x = Math.sin(s * 99.13) * 43758.5; return x - Math.floor(x); };
 
 /* 1) ensureStyles(doc) — inject the Theme's CSS once (keyed by an id). The Now /
- *    Spotlight GLOW is a CSS drop-shadow over the INTERNALLY STATIC .hv2-art
- *    group (the drifting leaves ride a sibling .hv2-front layer), so a lit
- *    plant's filter bitmap caches across frames instead of re-rasterising the
- *    moving leaves (memory theme-rendering-constraints). The float wrappers
- *    ABOVE .hv2-art (hv2-floatX/Y) only translate the cached raster — nothing
- *    animates inside the filtered subtree. Departed = a LIGHT opacity dim + a
+ *    Spotlight GLOW is a CSS drop-shadow over the .hv2-art group (the drifting
+ *    leaves ride a sibling .hv2-front layer). Inside .hv2-art the plant is
+ *    painted as a few data-URI <image>s (see raster()), because SVG content is
+ *    re-recorded every frame while anything in it animates. Departed = a LIGHT opacity dim + a
  *    revealed PLAYED stamp, never heavy shade (viewer feedback). All ambient
  *    motion is compositor transform/opacity and disabled under reduced-motion. */
 export function ensureStyles(doc) {
@@ -109,9 +107,8 @@ export function ensureStyles(doc) {
     /* The whole plant gently FLOATS (user request — it's High Vibes, it's floaty):
        a slow lissajous wander from two nested wrappers (X drift outer, Y bob
        inner — the lava gx/gy trick) with per-car periods/phases so each pot
-       drifts its own lazy path. Translate-only compositor transforms; the
-       glow-filtered .hv2-art inside stays internally static so a lit plant's
-       filter raster is reused, and the soil leaf-bed stays rooted below. */
+       drifts its own lazy path. Translate-only transforms; the soil
+       leaf-bed stays rooted below. */
     .rt-theme-highvibes2 .hv2-floatX { animation: hv2-floatX var(--fxp,12s) ease-in-out infinite; animation-delay: var(--fxd,0s); will-change: transform; }
     .rt-theme-highvibes2 .hv2-floatY { animation: hv2-floatY var(--fyp,8s) ease-in-out infinite; animation-delay: var(--fyd,0s); will-change: transform; }
     @keyframes hv2-floatX { 0%,100%{transform:translateX(-4px)} 50%{transform:translateX(4px)} }
@@ -239,20 +236,20 @@ function fanLeaflet(L, Wd, teeth) {
   return d + ' Z';
 }
 /* A full 7-point fan leaf grown from the origin, pointing up. Verbatim. */
+const FAN_BLADES = [
+  [-122, 0.30, 0.120, 6],
+  [-92, 0.55, 0.145, 9],
+  [-58, 0.80, 0.165, 12],
+  [-28, 0.96, 0.175, 14],
+  [0, 1.05, 0.165, 15],
+  [28, 0.96, 0.175, 14],
+  [58, 0.80, 0.165, 12],
+  [92, 0.55, 0.145, 9],
+  [122, 0.30, 0.120, 6],
+];
 function fanLeaf(R, grad, vein, frost) {
-  const blades = [
-    [-122, 0.30, 0.120, 6],
-    [-92, 0.55, 0.145, 9],
-    [-58, 0.80, 0.165, 12],
-    [-28, 0.96, 0.175, 14],
-    [0, 1.05, 0.165, 15],
-    [28, 0.96, 0.175, 14],
-    [58, 0.80, 0.165, 12],
-    [92, 0.55, 0.145, 9],
-    [122, 0.30, 0.120, 6],
-  ];
   let s = '<g>';
-  for (const [a, lf, wf, teeth] of blades) {
+  for (const [a, lf, wf, teeth] of FAN_BLADES) {
     const L = R * lf, Wd = R * wf;
     const path = fanLeaflet(L, Wd, teeth);
     s += `<g transform="rotate(${a})">`;
@@ -273,6 +270,40 @@ function fanLeaf(R, grad, vein, frost) {
     s += `</g>`;
   }
   return s + '</g>';
+}
+
+/* The geometric box of fanLeaf(R) in its own (origin-at-stem) coordinates: every
+ * blade outline vertex, rotated as fanLeaf rotates it. Veins and frost sit inside
+ * the blades, so this is the leaf's fill-box. */
+function fanLeafBox(R) {
+  let x0 = 0, y0 = 0, x1 = 0, y1 = 0;
+  for (const [a, lf, wf, teeth] of FAN_BLADES) {
+    const nums = fanLeaflet(R * lf, R * wf, teeth).match(/-?\d+(\.\d+)?/g).map(Number);
+    const c = Math.cos((a * Math.PI) / 180), sn = Math.sin((a * Math.PI) / 180);
+    for (let k = 0; k < nums.length; k += 2) {
+      const px = nums[k] * c - nums[k + 1] * sn, py = nums[k] * sn + nums[k + 1] * c;
+      x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+    }
+  }
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+
+/* Paint a slice of STATIC art as one SVG <image> (a self-contained data-URI SVG
+ * carrying the gradient defs) placed at the same user-space box.
+ *
+ * Why: SVG content has no internal compositing. Every frame any ambient animation
+ * runs (drifting leaves, spores, the hero sway, the Now bob), Blink re-records the
+ * WHOLE train <svg>'s display list and re-layerizes it, so per-frame main-thread
+ * cost scales with the TOTAL primitive count, not the animated count. Vector, the
+ * plant art was ~500 primitives per car (~43k at 24 cars x the marquee copies)
+ * and the main thread could not keep up: 24 fps / 41 ms frames in OBS at 24 cars.
+ * As an image it is one display item, and its vector picture is recorded once and
+ * cached, so it still rasterizes crisply at any scale. The avatar stays OUTSIDE
+ * these images: an SVG used as an image may not load external resources. */
+function raster(markup, x, y, w, h) {
+  const box = `${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" width="${w.toFixed(1)}" height="${h.toFixed(1)}">${defs()}${markup}</svg>`;
+  return `<image href="data:image/svg+xml,${encodeURIComponent(svg)}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/>`;
 }
 
 /* ── A MINIMAL GLOSSY COLA — a small volumetric teardrop bud with a few organic
@@ -365,36 +396,51 @@ function plantArt(x, y, R, v, i, { lead, now, spot, dep }) {
     return s + `</g>`;
   }
 
+  // The dense static art is painted as cached SVG <image>s (see raster()), in
+  // three z-ordered slices so the swaying hero leaf keeps its place between them.
+  const X0 = x - R * 3, Y0 = cyL - R * 2.7, BW = R * 6, BH = (y + R * 2.8) - Y0;
+  let back = '';
+
   // static halo glow behind the whole emblem (radial gradient, NOT a filter)
   if (!dep) {
     const halo = spot ? 'hv2-haloP' : 'hv2-haloG';
-    s += `<ellipse cx="${x}" cy="${(cyL - R * 0.5).toFixed(1)}" rx="${(R * 1.7).toFixed(1)}" ry="${(R * 1.85).toFixed(1)}" fill="url(#${halo})"/>`;
+    back += `<ellipse cx="${x}" cy="${(cyL - R * 0.5).toFixed(1)}" rx="${(R * 1.7).toFixed(1)}" ry="${(R * 1.85).toFixed(1)}" fill="url(#${halo})"/>`;
   }
 
   // ── BACK FAN LEAVES — an upper pair past the hero's shoulders + a low pair.
   const sides = [[-72, 0.56, -0.32, -0.02], [72, 0.56, 0.32, -0.02], [-50, 0.44, -0.34, 0.42], [50, 0.44, 0.34, 0.42]];
   for (const [a, sc, ox, oy] of sides)
-    s += `<g transform="translate(${(x + R * ox).toFixed(1)},${(cyL + R * oy).toFixed(1)}) rotate(${a})" opacity="${dep ? '.5' : '.9'}">${fanLeaf(HR * sc, sideG, vein, false)}</g>`;
+    back += `<g transform="translate(${(x + R * ox).toFixed(1)},${(cyL + R * oy).toFixed(1)}) rotate(${a})" opacity="${dep ? '.5' : '.9'}">${fanLeaf(HR * sc, sideG, vein, false)}</g>`;
 
   // ── soft dark crest shadow behind the hero leaf for depth
-  s += `<g transform="translate(${x},${(cyL + 2).toFixed(1)})" opacity=".4">${fanLeaf(HR * 1.015, 'hv2-heroD', '#0a2e10', false)}</g>`;
+  back += `<g transform="translate(${x},${(cyL + 2).toFixed(1)})" opacity=".4">${fanLeaf(HR * 1.015, 'hv2-heroD', '#0a2e10', false)}</g>`;
 
-  // ── THE HERO 7-POINT FAN LEAF — the star, dead-centre behind the avatar.
-  s += `<g transform="translate(${x},${cyL.toFixed(1)})"><g class="hv2-hero" style="--hp:${(6 + rng(seed) * 3).toFixed(1)}s;animation-delay:-${(rng(seed + 2) * 5).toFixed(1)}s">${fanLeaf(HR, heroG, vein, !dep)}</g></g>`;
+  s += raster(back, X0, Y0, BW, BH);
+
+  // ── THE HERO 7-POINT FAN LEAF — the star, dead-centre behind the avatar. Its
+  //    image is sized to the leaf's own box (+ a stroke margin), and the sway
+  //    pivot is restated in px so it lands where `center 82%` of the vector
+  //    leaf's fill-box did.
+  const hb = fanLeafBox(HR), m = 2;
+  const heroImg = raster(fanLeaf(HR, heroG, vein, !dep), hb.x - m, hb.y - m, hb.w + 2 * m, hb.h + 2 * m);
+  const pivot = `${(hb.w / 2 + m).toFixed(1)}px ${(hb.h * 0.82 + m).toFixed(1)}px`;
+  s += `<g transform="translate(${x},${cyL.toFixed(1)})"><g class="hv2-hero" style="--hp:${(6 + rng(seed) * 3).toFixed(1)}s;animation-delay:-${(rng(seed + 2) * 5).toFixed(1)}s;transform-origin:${pivot}">${heroImg}</g></g>`;
+  let front = '';
 
   // ── THE MINIMAL GLOSSY COLAS — small frosted buds peeking from UNDER the hero
   //    leaf, in the wedges flanking the medallion + one tucked centre-low.
   if (!dep) {
-    s += miniCola(x - R * 0.86, cyL - R * 0.22, R * 0.36, dep, spot, seed + 5);
-    s += miniCola(x + R * 0.86, cyL - R * 0.22, R * 0.36, dep, spot, seed + 9);
-    s += miniCola(x, y + R * 0.04, R * 0.3, dep, spot, seed + 3);
+    front += miniCola(x - R * 0.86, cyL - R * 0.22, R * 0.36, dep, spot, seed + 5);
+    front += miniCola(x + R * 0.86, cyL - R * 0.22, R * 0.36, dep, spot, seed + 9);
+    front += miniCola(x, y + R * 0.04, R * 0.3, dep, spot, seed + 3);
   }
 
   // little petiole/stem stub anchoring the leaf down toward the pot soil
-  s += `<path d="M ${x} ${cyL.toFixed(1)} L ${x} ${(potTop - R * 0.05).toFixed(1)}" stroke="url(#hv2-stem)" stroke-width="${(R * 0.12).toFixed(1)}" stroke-linecap="round"/>`;
+  front += `<path d="M ${x} ${cyL.toFixed(1)} L ${x} ${(potTop - R * 0.05).toFixed(1)}" stroke="url(#hv2-stem)" stroke-width="${(R * 0.12).toFixed(1)}" stroke-linecap="round"/>`;
 
   // ── TERRACOTTA POT — grounds the composition.
-  s += potSVG(x, R, potTop, seed, dep);
+  front += potSVG(x, R, potTop, seed, dep);
+  s += raster(front, X0, Y0, BW, BH);
 
   // ── AVATAR MEDALLION (front layer, over the leaf base, above the pot rim).
   const my = y + R * 0.2, ar = R * 0.6;
