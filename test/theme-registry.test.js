@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  THEMES, SHIPPED_THEMES, THEME_KEYS, optionKeyFor, loadAllThemes,
+  THEMES, SHIPPED_THEMES, SHUFFLE_THEMES, PICK_ONLY_THEMES, THEME_KEYS, optionKeyFor, loadAllThemes,
 } from '../src/themes/registry.js';
 import { resolveTheme } from '../src/train-renderer.js';
 import { parseConfig } from '../src/config.js';
@@ -69,6 +69,15 @@ test('SHIPPED_THEMES is the registry without the authoring reference', () => {
   assert.ok(THEMES.starter, 'starter must stay registered');
   assert.ok(!SHIPPED_THEMES.includes('starter'), 'starter must stay out of the roster');
   assert.deepEqual(SHIPPED_THEMES, Object.keys(THEMES).filter((key) => key !== 'starter'));
+});
+
+test('shuffle never draws a pick-only Theme, which stays selectable', () => {
+  // trainly-nightline is Trainly-branded: a streamer on Shuffle must never get it.
+  assert.ok(PICK_ONLY_THEMES.includes('trainly-nightline'));
+  assert.ok(!SHUFFLE_THEMES.includes('trainly-nightline'), 'shuffle must not draw trainly-nightline');
+  assert.ok(THEME_KEYS.includes('trainly-nightline'), 'it must still be selectable by name');
+  assert.deepEqual(SHUFFLE_THEMES, SHIPPED_THEMES.filter((k) => !PICK_ONLY_THEMES.includes(k)));
+  assert.match(read('src/overlay-shell.js'), /makeShuffleBag\(SHUFFLE_THEMES\)/, 'the overlay must shuffle SHUFFLE_THEMES');
 });
 
 test('THEME_KEYS is the roster plus shuffle — the config enum, by construction', () => {

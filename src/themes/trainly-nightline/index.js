@@ -1,6 +1,6 @@
 /**
  * Trainly Nightline — midnight coaches with a fire effect on the current slot.
- * Original SVG artwork for RaidTrainOverlay by GOPROSLOWYO (MIT).
+ * Original SVG artwork by mrkoopz of Trainly (MIT).
  * Uses the original renderer and helpers. All moving parts sit outside the
  * static glow layer; state updates retain the existing train and animation.
  */

@@ -8,8 +8,6 @@ The locomotive is the **organiser** — the conductor of the raid train; every b
 a coach with its broadcaster's avatar and name (the streamer who kicks things off rides the
 first coach), the **NOW** marker rides whoever's live, and departed slots get a **PLAYED**
 stamp. Sixteen themes, from Classic Americana to 16-bit pixel art to a rainbow Pride parade.
-Trainly Nightline adds midnight-blue coaches with warm windows and animated flames on the
-current scheduled slot. The fire and embers stop animating when reduced motion is requested.
 
 **▶ [Open the app](https://goproslowyo.github.io/RaidTrainOverlay/)** &nbsp;·&nbsp;
 [Preview it](https://goproslowyo.github.io/RaidTrainOverlay/preview.html) &nbsp;·&nbsp;

@@ -19,7 +19,7 @@ import { renderUpcomingCard, retireUpcomingCard } from './upcoming-card.js';
 import { createGapCard } from './gap-card.js';
 import { buildTrain } from './lineup-engine.js';
 import { renderTrain } from './train-renderer.js';
-import { SHIPPED_THEMES, isThemeLoaded, loadTheme } from './themes/registry.js';
+import { SHUFFLE_THEMES, isThemeLoaded, loadTheme } from './themes/registry.js';
 import { DEMO_SLUG, DEMO_SPOTLIGHT, makeDemoEvent } from './demo-event.js';
 import { decodeLineup } from './lineup-codec.js';
 import { makeManualEvent } from './manual-lineup.js';
@@ -34,7 +34,7 @@ const LOADED_AT = Date.now(); // page age, for the Live Link idle self-reload
 // stays out of the URL schema (parseConfig) and the Configurator's copied link.
 config.preview = ['1', 'true', 'on', 'yes'].includes((new URLSearchParams(window.location.search).get('preview') ?? '').toLowerCase());
 
-// theme=shuffle: cycle the roster pseudo-randomly. A shuffle bag draws every
+// theme=shuffle: cycle the roster (minus pick-only Themes) pseudo-randomly. A shuffle bag draws every
 // Theme once before any repeat, reshuffles when empty, and never repeats across
 // the seam — fair exposure, no obvious loop. `shownTheme` is the real Theme on
 // screen; `config.theme` stays 'shuffle' as the mode marker.
@@ -46,7 +46,7 @@ config.preview = ['1', 'true', 'on', 'yes'].includes((new URLSearchParams(window
 // nothing — on a real link it is a whole one, at first paint. Not awaited:
 // `render` copes if the art has not landed, so this only ever decides whether
 // the first paint waits in parallel or in series.
-const bag = makeShuffleBag(SHIPPED_THEMES);
+const bag = makeShuffleBag(SHUFFLE_THEMES);
 let shownTheme = config.theme === 'shuffle' ? bag.next() : config.theme;
 loadTheme(shownTheme).catch(() => {}); // the real report is in `render`'s deferral
 

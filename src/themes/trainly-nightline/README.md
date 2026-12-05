@@ -8,6 +8,6 @@ Up to three time zones fit in separate rows. Coaches and the baseline grow toget
 
 ## Assets and attribution
 
-Train artwork is original SVG under the repository's MIT license. Fonts are unmodified Latin variable WOFF2 files from `@fontsource-variable/manrope`, `@fontsource-variable/unbounded`, and `@fontsource-variable/jetbrains-mono` version 5.3.0, under the SIL Open Font License 1.1. Each family's full license notice is bundled beside its font in `assets/fonts/`. No demo portraits or Trainly application files are included in this theme.
+Train artwork is original SVG by mrkoopz, under the repository's MIT license. Fonts are unmodified Latin variable WOFF2 files from `@fontsource-variable/manrope`, `@fontsource-variable/unbounded`, and `@fontsource-variable/jetbrains-mono` version 5.3.0, under the SIL Open Font License 1.1. Each family's full license notice is bundled beside its font in `assets/fonts/`. No demo portraits or Trainly application files are included in this theme.
 
-This is a theme contribution to RaidTrainOverlay by GOPROSLOWYO. It does not create a separately hosted or rebranded overlay.
+Designed and contributed by mrkoopz of [Trainly by NBHD](https://www.trainlybynbhd.com). It does not create a separately hosted or rebranded overlay. It is a pick-only Theme: `theme=shuffle` never draws it.

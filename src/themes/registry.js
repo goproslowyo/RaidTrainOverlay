@@ -70,11 +70,19 @@ export const THEME_LOADERS = {
 /** Every roster key, in declaration order. */
 export const THEME_ROSTER = Object.keys(THEME_LOADERS);
 
-/** The roster offered for selection + `theme=shuffle` cycling — every Theme
+/** The roster offered for selection — every Theme
  *  except `starter`, which stays registered (renderable via the manual harness
  *  #theme=starter) but out of the user-facing enum: it is the authoring
  *  reference, not a roster Theme. */
 export const SHIPPED_THEMES = THEME_ROSTER.filter((key) => key !== 'starter');
+
+/** Themes a streamer must pick by name: selectable like any other, but never
+ *  drawn by `theme=shuffle`. trainly-nightline carries Trainly's branding on its
+ *  engine, so it only appears for a streamer who chose it. */
+export const PICK_ONLY_THEMES = ['trainly-nightline'];
+
+/** What `theme=shuffle` cycles: the shipped roster minus the pick-only Themes. */
+export const SHUFFLE_THEMES = SHIPPED_THEMES.filter((key) => !PICK_ONLY_THEMES.includes(key));
 
 /** The `theme` param's enum: the roster, plus `shuffle` — not a look but an
  *  instruction to cycle the whole roster, which the Overlay resolves to a real
