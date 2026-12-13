@@ -103,6 +103,8 @@ export default {
   'configurator.theme.pride': 'Pride',
   'configurator.theme.filmstrip': 'Filmstreifen',
   'configurator.theme.trainly-nightline': 'Trainly Nightline',
+  'configurator.theme.noir': 'Noir Express',
+  'configurator.theme.sleigh': 'Weihnachtsschlitten',
   'configurator.theme.shuffle': '🔀 Zufall — alle Designs durchwechseln',
   'configurator.themeHint': 'Der Kunststil, der deinen Zug zeichnet. <strong>Zufall</strong> rotiert das gesamte Aufgebot — bei jeder Vorbeifahrt ein frisches Design (oder im Marquee-Modus alle paar Minuten).',
 
@@ -202,7 +204,7 @@ export default {
   'landing.goTitle': 'Hol dir deinen Link und füge ihn in OBS ein.',
   'landing.goNote': 'Später Einstellungen geändert? Einfach neu kopieren.',
   'landing.goCta': 'Meinen Link holen',
-  'landing.themesDoor': 'Fünfzehn Designs zur Auswahl — <a href="./preview.html">alle ansehen</a>.',
+  'landing.themesDoor': 'Neunzehn Designs zur Auswahl — <a href="./preview.html">alle ansehen</a>.',
   'landing.readme': 'README',
   'landing.authorTheme': 'Ein Design erstellen',
   'landing.source': 'Quellcode',

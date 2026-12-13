@@ -103,6 +103,8 @@ export default {
   'configurator.theme.pride': 'Orgoglio',
   'configurator.theme.filmstrip': 'Pellicola',
   'configurator.theme.trainly-nightline': 'Trainly Nightline',
+  'configurator.theme.noir': 'Noir Express',
+  'configurator.theme.sleigh': 'Slitta di Babbo Natale',
   'configurator.theme.shuffle': '🔀 Shuffle — alterna tutti i temi',
   'configurator.themeHint': 'Lo stile grafico che dipinge il tuo treno. <strong>Shuffle</strong> fa ruotare l\'intera collezione — un tema nuovo a ogni passaggio (o ogni pochi minuti in modalità marquee).',
 
@@ -202,7 +204,7 @@ export default {
   'landing.goTitle': 'Prendi il tuo link e incollalo in OBS.',
   'landing.goNote': 'Cambi le impostazioni più avanti? Copialo di nuovo.',
   'landing.goCta': 'Ottieni il mio link',
-  'landing.themesDoor': 'Quindici temi tra cui scegliere — <a href="./preview.html">guardali tutti</a>.',
+  'landing.themesDoor': 'Diciannove temi tra cui scegliere — <a href="./preview.html">guardali tutti</a>.',
   'landing.readme': 'README',
   'landing.authorTheme': 'Crea un tema',
   'landing.source': 'Codice sorgente',

@@ -117,6 +117,8 @@ export default {
   'configurator.theme.pride': 'Pride',
   'configurator.theme.filmstrip': 'Kino juosta',
   'configurator.theme.trainly-nightline': 'Trainly Nightline',
+  'configurator.theme.noir': 'Noir Express',
+  'configurator.theme.sleigh': 'Kalėdų Senelio rogės',
   'configurator.theme.shuffle': '🔀 Maišymas — sukti visas temas',
   'configurator.themeHint': 'Meno stilius, kuriuo nupiešiamas tavo traukinys. <strong>Maišymas</strong> sukioja visą rinkinį — kaskart kita tema (arba kas kelias minutes slankiojimo režimu).',
 
@@ -216,7 +218,7 @@ export default {
   'landing.goTitle': 'Pasiimk nuorodą ir įklijuok į OBS.',
   'landing.goNote': 'Vėliau pakeitei nustatymus? Nukopijuok iš naujo.',
   'landing.goCta': 'Gauti mano nuorodą',
-  'landing.themesDoor': 'Penkiolika temų pasirinkimui — <a href="./preview.html">peržiūrėk visas</a>.',
+  'landing.themesDoor': 'Devyniolika temų pasirinkimui — <a href="./preview.html">peržiūrėk visas</a>.',
   'landing.readme': 'README',
   'landing.authorTheme': 'Sukurti temą',
   'landing.source': 'Šaltinis',

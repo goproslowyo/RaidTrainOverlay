@@ -103,6 +103,8 @@ export default {
   'configurator.theme.pride': 'Pride',
   'configurator.theme.filmstrip': 'Filmstrimmel',
   'configurator.theme.trainly-nightline': 'Trainly Nightline',
+  'configurator.theme.noir': 'Noir Express',
+  'configurator.theme.sleigh': 'Julemandens slæde',
   'configurator.theme.shuffle': '🔀 Bland — skift mellem alle temaer',
   'configurator.themeHint': 'Den kunststil, der maler dit tog. <strong>Bland</strong> roterer hele samlingen — et nyt tema hver passage (eller hvert par minutter i marquee).',
 
@@ -202,7 +204,7 @@ export default {
   'landing.goTitle': 'Tag dit link og sæt det ind i OBS.',
   'landing.goNote': 'Ændrer du indstillinger senere? Kopiér det igen.',
   'landing.goCta': 'Hent mit link',
-  'landing.themesDoor': 'Femten temaer at vælge imellem — <a href="./preview.html">se dem alle</a>.',
+  'landing.themesDoor': 'Nitten temaer at vælge imellem — <a href="./preview.html">se dem alle</a>.',
   'landing.readme': 'README',
   'landing.authorTheme': 'Lav et tema',
   'landing.source': 'Kildekode',

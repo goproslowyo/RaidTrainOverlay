@@ -65,6 +65,8 @@ export const THEME_LOADERS = {
   pride: () => import('./pride.js'),
   filmstrip: () => import('./filmstrip.js'),
   'trainly-nightline': () => import('./trainly-nightline/index.js'),
+  noir: () => import('./noir.js'),
+  sleigh: () => import('./sleigh.js'),
   starter: () => import('./starter/index.js'),
 };
 

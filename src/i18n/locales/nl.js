@@ -103,6 +103,8 @@ export default {
   'configurator.theme.pride': 'Pride',
   'configurator.theme.filmstrip': 'Filmstrook',
   'configurator.theme.trainly-nightline': 'Trainly Nightline',
+  'configurator.theme.noir': 'Noir Express',
+  'configurator.theme.sleigh': 'Kerstmans slee',
   'configurator.theme.shuffle': '🔀 Shuffle — wissel door alle thema\'s',
   'configurator.themeHint': 'De kunststijl die je trein schildert. <strong>Shuffle</strong> draait de hele reeks door — een vers thema bij elke passage (of elke paar minuten in marquee).',
 
@@ -202,7 +204,7 @@ export default {
   'landing.goTitle': 'Pak je link en plak hem in OBS.',
   'landing.goNote': 'Later je instellingen gewijzigd? Kopieer hem opnieuw.',
   'landing.goCta': 'Haal mijn link op',
-  'landing.themesDoor': 'Vijftien thema\'s om uit te kiezen — <a href="./preview.html">bekijk ze allemaal</a>.',
+  'landing.themesDoor': 'Negentien thema\'s om uit te kiezen — <a href="./preview.html">bekijk ze allemaal</a>.',
   'landing.readme': 'README',
   'landing.authorTheme': 'Maak een thema',
   'landing.source': 'Broncode',
