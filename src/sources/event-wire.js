@@ -64,3 +64,52 @@ export function normalizeEvent(payload) {
     slots: wire.time_table.map(normalizeSlot),
   };
 }
+
+/** An Event summary's slug, from the api_link tail (event identity is slug-only). */
+function slugFromLinks(entry) {
+  const link = entry.api_link ?? entry.raidpal_link ?? '';
+  return link.slice(link.lastIndexOf('/') + 1) || null;
+}
+
+function normalizeEventSummary(entry, organiser) {
+  return {
+    slug: slugFromLinks(entry),
+    title: decodeEntities(entry.title),
+    starttime: new Date(entry.starttime),
+    endtime: new Date(entry.endtime),
+    raidpalLink: entry.raidpal_link,
+    apiLink: entry.api_link,
+    organiser,
+  };
+}
+
+/**
+ * Wire payload { user: {...} } → normalized user. Pure. RaidPal's user shape;
+ * Trainly's username endpoint serves the same one.
+ *
+ * `events` merges the trains the user organises (`user.events` — a key that is
+ * ABSENT entirely for non-organisers) with `events_joined`, deduped by
+ * raidpal_link (organisers who take a slot in their own train appear in both
+ * arrays, and no id field exists), sorted ascending by starttime — the API's
+ * ordering is unguaranteed. Organised entries carry `organiser: true`.
+ */
+export function normalizeUser(payload) {
+  const wire = payload?.user;
+  if (!wire) {
+    throw new Error('User payload has no user — unknown login or unexpected response shape');
+  }
+  const merged = new Map();
+  for (const entry of wire.events ?? []) {
+    merged.set(entry.raidpal_link, normalizeEventSummary(entry, true));
+  }
+  for (const entry of wire.events_joined ?? []) {
+    if (!merged.has(entry.raidpal_link)) merged.set(entry.raidpal_link, normalizeEventSummary(entry, false));
+  }
+  return {
+    displayName: decodeEntities(wire.display_name),
+    profileImage: wire.profile_image,
+    twitchUri: wire.twitch_uri,
+    timezone: wire.timezone,
+    events: [...merged.values()].sort((a, b) => a.starttime - b.starttime),
+  };
+}

@@ -13,6 +13,8 @@
  * fragments before interpolation, which would double-escape.
  */
 
+import { RAIDPAL, sourceByKey } from './sources/index.js';
+
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /**
@@ -81,9 +83,9 @@ function miniTrainHtml(detail) {
 export function trainCardHtml(view, t = (k) => k) {
   const { event, status, when, detail, config, error } = view;
   const past = status === 'past';
-  const source = event.source === 'trainly' ? 'Trainly' : 'RaidPal';
+  const source = (sourceByKey(event.source) ?? RAIDPAL).label;
   const chips = [
-    `<span class="chip-org">${source}</span>`,
+    `<span class="chip-src">${esc(source)}</span>`,
     status === 'live' ? `<span class="chip-live"><span class="dot"></span>${esc(t('configurator.chipLive'))}</span>` : '',
     event.organiser
       ? `<span class="chip-org" title="${esc(t('configurator.chipOrganiserTitle'))}">${esc(t('configurator.chipOrganiser'))}</span>`

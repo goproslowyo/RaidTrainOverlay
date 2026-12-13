@@ -204,7 +204,10 @@ export function startLiveLinkFeed(baseQuery, deps) {
     const result = await loadUserFeeds(login, {
       fetchImpl, storage, clock, prefix: USER_CACHE_PREFIX, sources,
     });
-    consecutiveFailures = result.error ? consecutiveFailures + 1 : 0;
+    // Back off only when every source failed (cached lists may still render).
+    // One source down (Trainly, say) must not slow the polls that still reach
+    // the other one.
+    consecutiveFailures = result.allFailed ? consecutiveFailures + 1 : 0;
     return result;
   }
 

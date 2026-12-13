@@ -30,7 +30,7 @@ import { pruneOrphanedConfigs, restoreTrainConfigs } from './profiles.js';
  * contribute none.
  *
  * `verified` is a **Verified read** — a Good read that actually reached RaidPal
- * (#39). Goodness alone cannot tell: `loadMyRaidTrains` serves a cache hit
+ * (#39). Goodness alone cannot tell: `loadBoardingTrains` serves a cache hit
  * inside its 6h window with no error and no stale flag, so a feed can look
  * perfectly healthy and still be a six-hour-old snapshot nobody re-checked.
  * That is fine for an end time — a recorded fact — but absence from it is an

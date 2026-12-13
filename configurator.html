@@ -501,6 +501,11 @@
       color: var(--rt-sodium-300); border: 1px solid var(--rt-accent-edge); background: var(--rt-accent-tint);
       border-radius: var(--rt-radius-pill); padding: 2px 9px;
     }
+    .chip-src {
+      font-size: 10.5px; font-weight: 700; letter-spacing: .06em;
+      color: var(--rt-ink-2); border: 1px solid var(--rt-line-strong);
+      border-radius: var(--rt-radius-pill); padding: 2px 9px;
+    }
     .chip-cfg {
       font-size: 11px; font-weight: 600; color: var(--rt-override);
       border: 1px solid var(--rt-override-edge); background: var(--rt-override-tint);
@@ -1231,6 +1236,12 @@
    * failed read serves the stale cache and says so — it is never "you left the
    * train".
    */
+  /** The localized "some source didn't answer" line, or '' when all answered. */
+  function partialReadNote() {
+    const failed = state.feed.failedSources ?? [];
+    return state.feed.error && failed.length ? t('configurator.staleError', { sources: failed.join(' / ') }) : '';
+  }
+
   async function loadFeed({ force = false } = {}) {
     const login = me();
     if (!login) { state.feed = { status: 'idle', events: [], details: {}, error: null, login: null }; return; }
@@ -1254,7 +1265,11 @@
       state.feed = {
         ...state.feed, status: 'ready', events: result.user.events,
         displayName: result.user.displayName,
-        error: result.error ?? null, failedSources: result.failedSources, fromCache: result.fromCache === true,
+        error: result.error ?? null, failedSources: result.failedSources ?? [],
+        // RaidPal said "no such login" over a list we hold: show that list, say
+        // so, and never treat it as a Verified read (readVerdict checks `stale`).
+        ...(result.stale ? { stale: result.stale } : {}),
+        fromCache: result.fromCache === true,
       };
       cleanUpOrphans({ force });
       renderMain();
@@ -1563,7 +1578,7 @@
     const { live, upcoming, past } = classifyTrains(state.feed.events, now);
     const staleNote = state.feed.stale === 'notfound'
       ? t('configurator.staleNotFound', { login: `<b>${esc(me())}</b>` })
-      : state.feed.error ? esc(state.feed.error.message) : '';
+      : esc(partialReadNote());
     const stale = staleNote
       ? `<div class="hint" style="margin:-6px 0 12px">${staleNote}
            <button type="button" class="btn sm" data-act="refresh-all" style="margin-left:6px">${te('configurator.tryAgain')}</button></div>`
@@ -2424,8 +2439,8 @@
       .map((e) => trainCardHtml(cardView(e, live.includes(e) ? 'live' : 'upcoming', now), t)).join('');
     const feedNote = state.feed.status === 'loading' ? `<div class="empty">${te('configurator.trainsLoading')}</div>`
       : state.feed.status === 'ready' && (live.length + upcoming.length) === 0 ? `<div class="empty">${te('configurator.noTrains')}</div>` : '';
-    const discoveryNotice = state.feed.error
-      ? `<div class="hint" role="status">${esc(state.feed.error.message)}</div>`
+    const discoveryNotice = partialReadNote()
+      ? `<div class="hint" role="status">${esc(partialReadNote())}</div>`
       : state.feed.status === 'notfound' ? `<div class="hint">${te('configurator.unknownUser')}</div>` : '';
     return `${discoveryNotice}<div class="split wide">
       <div class="stack">
@@ -2507,7 +2522,7 @@
         </div>
         <div style="display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap">
           <span class="cap dim" style="display:inline-flex;align-items:center;gap:7px">${found}</span>
-          ${state.feed.error ? `<span class="meta-warn" role="status">${esc(state.feed.error.message)}</span>` : ''}
+          ${partialReadNote() ? `<span class="meta-warn" role="status">${esc(partialReadNote())}</span>` : ''}
           <button type="button" class="btn primary" style="margin-left:auto" data-act="setup-next-1">${te('configurator.stop1Next')} →</button>
         </div>
       </section>

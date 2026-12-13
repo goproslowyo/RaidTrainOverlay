@@ -37,6 +37,10 @@ function manualTimers() {
     pending() {
       return scheduled.filter((s) => !s.ran && !s.cleared).length;
     },
+    /** Every resolve delay asked for so far, oldest first. */
+    delays() {
+      return scheduled.map((s) => s.ms);
+    },
     async tick() {
       const e = [...scheduled].reverse().find((s) => !s.ran && !s.cleared);
       if (!e) throw new Error('no pending timer to tick');
@@ -712,5 +716,24 @@ test('upcoming-only Live Link includes both providers and annotates the Trainly 
   const list = calls.idles.at(-1).upcoming;
   assert.deepEqual(list.map(t => t.slug), [trainlyKey, 'next']);
   assert.equal(list[0].mySlotAt.toISOString(), '2026-10-24T20:00:00.000Z');
+  feed.stop();
+});
+
+test('one source down does not back off the Live Link polls that still reach the other', async () => {
+  // Trainly's user API is unreachable but RaidPal answers: the resolve cadence
+  // must stay at its base rate. Only when nothing answers does it back off.
+  const routes = { [userUrl]: okUser, [trainlyUserUrl]: () => { throw new Error('offline'); } };
+  const { feed, timers, calls } = harness({ query: '?user=goproflowyo', clockMs: BETWEEN, routes });
+  await feed.ready;
+  await timers.tick();
+  await timers.tick();
+  const partial = timers.delays();
+  assert.equal(new Set(partial).size, 1, `partial outage kept the base cadence: ${partial}`);
+  assert.match(calls.errors.at(-1).message, /Trainly/, 'the outage is still reported');
+  routes[userUrl] = () => { throw new Error('offline'); };
+  await timers.tick();
+  await timers.tick();
+  const all = timers.delays();
+  assert.ok(all.at(-1) > partial[0], `a total outage backs off: ${all}`);
   feed.stop();
 });

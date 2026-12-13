@@ -9,6 +9,7 @@
  *   fetchEventPayload — (id, fetchImpl) → raw wire payload
  *   normalizeEvent    — raw wire payload → normalized Event
  *   extractId         — user input (pasted link or bare id) → id, or null
+ *   linkFor           — id → the train's public page (what extractId reads back)
  *
  * Both sources also expose fetchUserPayload and normalizeUser for public
  * Twitch-username lookups. user-feed.js owns their independent caches.
@@ -43,9 +44,7 @@ export function eventRefFromKey(key) {
 /** An unambiguous input for the pinned-link builder, including UUID RaidPal slugs. */
 export function eventLinkFromKey(key) {
   const { source, id } = eventRefFromKey(key);
-  return source === TRAINLY
-    ? `https://www.trainlybynbhd.com/t/${encodeURIComponent(id)}`
-    : `https://raidpal.com/event/${encodeURIComponent(id)}`;
+  return source.linkFor(id);
 }
 
 /** User input → `{ source, id }` for the first source that recognizes it, or null. */

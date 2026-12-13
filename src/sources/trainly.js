@@ -5,8 +5,7 @@
  * shared reader does not know — `trainly_slot`, the booked slot each row was
  * split from. No sign-in; CORS `*`; 120 requests a minute per IP.
  */
-import { normalizeEvent } from './event-wire.js';
-import { normalizeUser } from './raidpal.js';
+import { normalizeEvent, normalizeUser } from './event-wire.js';
 
 const API_BASE = 'https://www.trainlybynbhd.com/api/v1/public/overlay/event/';
 const USER_API_BASE = 'https://www.trainlybynbhd.com/api/v1/public/overlay/user/';
@@ -92,4 +91,7 @@ export const TRAINLY = {
   fetchUserPayload: fetchTrainlyUserPayload,
   normalizeUser: normalizeTrainlyUser,
   extractId: extractTrainlyId,
+  linkFor: (id) => `https://www.trainlybynbhd.com/t/${encodeURIComponent(id)}`,
+  // A 404 means unknown or private: the cached list must not outlive it.
+  clearsUserCacheOnAbsence: true,
 };

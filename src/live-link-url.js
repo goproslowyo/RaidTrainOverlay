@@ -90,7 +90,7 @@ function endTimes(profile, events) {
  *   stale is not evidence of anything — pruning on one would blank an entire
  *   Live Link on a bad RaidPal day.
  * - `verified` MUST be true only when that read actually reached RaidPal.
- *   Ground 1 is an INFERENCE from absence and it decays: `loadMyRaidTrains`
+ *   Ground 1 is an INFERENCE from absence and it decays: `loadBoardingTrains`
  *   serves a cache hit inside its 6h window as `{ fromCache: true, fresh: true }`
  *   with no error and no stale flag, so a healthy-looking feed can be six hours
  *   old and never re-checked — and one degraded-but-well-formed response poisons

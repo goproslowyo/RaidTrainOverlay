@@ -187,7 +187,35 @@ test('Trainly settings survive profile storage, backup, and Live Link encoding a
 test('train cards label their provider and use provider-specific refresh help', () => {
   const event = normalizeTrainlyUser(trainlyUser()).events[0];
   const html = trainCardHtml({ event, status: 'upcoming', when: 'Tomorrow' }, makeT(en));
-  assert.match(html, />Trainly<\/span>/);
+  assert.match(html, /<span class="chip-src">Trainly<\/span>/, 'its own chip, not the Organiser badge');
   assert.match(html, /from Trainly/);
   assert.doesNotMatch(html, /from RaidPal/);
+});
+
+test('a RaidPal 204 over a cached list keeps that list while Trainly answers, and authorizes no cleanup', async () => {
+  // RaidPal's undocumented API can say "no such login" for a streamer it knew
+  // an hour ago. Trainly answering must not turn that into a Verified read that
+  // lets Cleanup drop the RaidPal trains' saved settings.
+  const store = storage();
+  const entry = JSON.stringify({ payload: makeUserPayload(), savedAt: NOW - 7 * 60 * 60_000 });
+  store.setItem(userCacheKey('goproflowyo'), entry);
+  const r = await loadBoardingTrains('goproflowyo', deps(async (url) =>
+    url === R_URL ? { ok: true, status: 204, text: async () => '' } : ok(trainlyUser()), store));
+  assert.equal(r.stale, 'notfound');
+  assert.ok(r.user.events.some((e) => e.source === 'raidpal'), 'the RaidPal trains are still listed');
+  assert.ok(r.user.events.some((e) => e.source === 'trainly'));
+  assert.equal(store.getItem(userCacheKey('goproflowyo')), entry, 'RaidPal\'s cache is untouched');
+  const verdict = readVerdict({ ...ready(r), stale: r.stale });
+  assert.equal(verdict.events, null, 'not a Good read');
+  assert.equal(verdict.verified, false);
+});
+
+test('a Trainly 404 clears its cached list, unlike RaidPal', async () => {
+  const store = storage();
+  const tKey = sourceUserCacheKey(PREFIX, 'goproflowyo', TRAINLY);
+  store.setItem(tKey, JSON.stringify({ payload: trainlyUser(), savedAt: NOW - 7 * 60 * 60_000 }));
+  const r = await loadBoardingTrains('goproflowyo', deps(async (url) => url === R_URL ? ok(makeUserPayload()) : { ok: false, status: 404 }, store));
+  assert.equal(r.stale, undefined);
+  assert.ok(r.user.events.every((e) => e.source === 'raidpal'));
+  assert.equal(JSON.parse(store.getItem(tKey)).payload, null);
 });
