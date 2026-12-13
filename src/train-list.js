@@ -13,6 +13,8 @@
  * fragments before interpolation, which would double-escape.
  */
 
+import { RAIDPAL, sourceByKey } from './sources/index.js';
+
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /**
@@ -81,7 +83,9 @@ function miniTrainHtml(detail) {
 export function trainCardHtml(view, t = (k) => k) {
   const { event, status, when, detail, config, error } = view;
   const past = status === 'past';
+  const source = (sourceByKey(event.source) ?? RAIDPAL).label;
   const chips = [
+    `<span class="chip-src">${esc(source)}</span>`,
     status === 'live' ? `<span class="chip-live"><span class="dot"></span>${esc(t('configurator.chipLive'))}</span>` : '',
     event.organiser
       ? `<span class="chip-org" title="${esc(t('configurator.chipOrganiserTitle'))}">${esc(t('configurator.chipOrganiser'))}</span>`
@@ -107,7 +111,7 @@ export function trainCardHtml(view, t = (k) => k) {
     </div>
     <div class="event-actions">
       <button type="button" class="icon-btn" data-act="refresh-train" data-slug="${esc(event.slug)}"
-        title="${esc(t('configurator.cardRefreshTitle'))}" aria-label="${esc(t('configurator.cardRefreshAria', { title: event.title }))}">⟳</button>
+        title="${esc(t('configurator.cardRefreshTitle', { source }))}" aria-label="${esc(t('configurator.cardRefreshAria', { title: event.title, source }))}">⟳</button>
       <button type="button" class="icon-btn" data-act="copy-train-link" data-slug="${esc(event.slug)}"
         title="${esc(t('configurator.cardCopyTitle'))}" aria-label="${esc(t('configurator.cardCopyAria', { title: event.title }))}">⧉</button>
       <button type="button" class="btn sm" data-act="open-config" data-slug="${esc(event.slug)}">${esc(t('configurator.cardConfigure'))}</button>

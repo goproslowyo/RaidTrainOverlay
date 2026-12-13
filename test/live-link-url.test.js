@@ -204,7 +204,7 @@ test('the feed outranks the stored end time, so a rescheduled train comes back',
 
 test('a cache-served read cannot prune on absence, however healthy it looks', () => {
   const { library, store } = scheduled({ 'not-in-the-snapshot': null, listed: null });
-  // loadMyRaidTrains serves a cache hit inside the 6h window as
+  // loadBoardingTrains serves a cache hit inside the 6h window as
   // `{ fromCache: true, fresh: true }` — no error, no stale flag — so the old
   // "ready && !stale && !error" test called it good. Nothing was verified
   // against RaidPal, and one degraded-but-well-formed response caches for six

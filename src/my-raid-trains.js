@@ -1,7 +1,7 @@
 /**
  * my-raid-trains: the Configurator's data layer for the My Raid Trains view.
- * Wraps sources/raidpal's user + event fetches with a ~6h last-good cache and
- * fail-soft reads against the undocumented API: a failed read serves the stale
+ * Discovers RaidPal and Trainly profiles, with independent ~6h last-good caches
+ * and source-aware event reads: a failed read serves the stale
  * cache and reports the error — it is NEVER "you left the train" — and Event
  * detail fetches run one at a time with a pause, so a long train list doesn't
  * hammer RaidPal.
@@ -26,8 +26,9 @@
  * Refresh button, which does retry.
  */
 
-import { fetchUserPayload, fetchEventPayload, normalizeUser, normalizeEvent } from './sources/raidpal.js';
 import { retry, RETRY_ATTEMPTS } from './backoff.js';
+import { loadUserFeeds, sourceUserCacheKey } from './user-feed.js';
+import { RAIDPAL, eventRefFromKey } from './sources/index.js';
 
 const CACHE_PREFIX = 'raidtrainoverlay.myraidtrains.v1.';
 
@@ -36,9 +37,24 @@ export const FRESH_MS = 6 * 60 * 60_000;
 
 const DEFAULT_PAUSE_MS = 500;
 
-/** localStorage key for a login's last-good user payload (lookup is case-insensitive). */
+/**
+ * Now Boarding: discover public trains on every source, cache-first within
+ * ~6h (`force` is the manual refresh). Each source's thrown failure is retried
+ * on the retry curve (`attempts`, default 3) before that source falls back to
+ * its last-good cache. `sleep`, `rand` and `onRetry` reach the retry loop, for
+ * tests and for a caller that wants a different patience. See user-feed.js for
+ * the result shape and the per-source "no profile" rules.
+ */
+export function loadBoardingTrains(login, { attempts = RETRY_ATTEMPTS, sleep, rand, onRetry, ...deps } = {}) {
+  return loadUserFeeds(login, {
+    prefix: `${CACHE_PREFIX}user.`, freshMs: FRESH_MS,
+    retryOptions: { attempts, sleep, rand, onRetry }, ...deps,
+  });
+}
+
+/** localStorage key for a login's last-good RaidPal user payload (lookup is case-insensitive). */
 export function userCacheKey(login) {
-  return `${CACHE_PREFIX}user.${login.toLowerCase()}`;
+  return sourceUserCacheKey(`${CACHE_PREFIX}user.`, login, RAIDPAL);
 }
 
 /** localStorage key for an Event slug's last-good detail payload. */
@@ -68,44 +84,6 @@ function isFresh(entry, clock, freshMs) {
 }
 
 /**
- * Load a Profile's user record (profile + Event summaries), cache-first.
- *
- * Fresh cache → served with no network call. Stale/missing (or `force`, the
- * manual refresh) → fetch, re-cache. A failed fetch is re-attempted on the
- * retry curve (`attempts`, default 3) before the read is called lost; only then
- * does it fall back to the stale cache with `error` so the train list never
- * blanks, or rethrow when there is no cache. An unknown login is a definitive
- * 204, not a failure: it returns `{ user: null, notFound: true }` — unretried,
- * since RaidPal answered — but leaves any last-good cache intact, because the
- * undocumented API earns no trust and the UI decides what to discard.
- *
- * `attempts`, `sleep` and `rand` exist for tests and for a caller that wants a
- * different patience; `onRetry({ error, attempt, delayMs })` observes the waits.
- *
- * Returns `{ user, payload, fromCache, fresh?, error?, notFound? }`.
- */
-export async function loadMyRaidTrains(login, { fetchImpl, storage, clock = Date.now, freshMs = FRESH_MS, force = false, attempts = RETRY_ATTEMPTS, sleep, rand, onRetry }) {
-  const key = userCacheKey(login);
-  if (!force) {
-    const cached = readEntry(storage, key);
-    if (isFresh(cached, clock, freshMs)) {
-      return { user: normalizeUser(cached.payload), payload: cached.payload, fromCache: true, fresh: true };
-    }
-  }
-  let payload;
-  try {
-    payload = await retry(() => fetchUserPayload(login, fetchImpl), { attempts, sleep, rand, onRetry });
-  } catch (error) {
-    const cached = readEntry(storage, key);
-    if (cached == null) throw error;
-    return { user: normalizeUser(cached.payload), payload: cached.payload, fromCache: true, error };
-  }
-  if (payload == null) return { user: null, payload: null, fromCache: false, notFound: true };
-  writeEntry(storage, key, payload, clock());
-  return { user: normalizeUser(payload), payload, fromCache: false };
-}
-
-/**
  * One Event detail, cache-first, fail-soft. Returns
  * `{ slug, event, payload, fromCache, fresh?, error? }` — never throws: a
  * live failure serves the stale cache with `error`, or `event: null` when
@@ -116,6 +94,8 @@ export async function loadMyRaidTrains(login, { fetchImpl, storage, clock = Date
  * note) and set for the manual per-Event Refresh.
  */
 async function loadOneEventDetail(slug, { fetchImpl, storage, clock, freshMs, force, onBeforeFetch = async () => {}, retryOpts = null }) {
+  const { source, id } = eventRefFromKey(slug);
+  const { fetchEventPayload, normalizeEvent } = source;
   const key = eventCacheKey(slug);
   if (!force) {
     const cached = readEntry(storage, key);
@@ -125,7 +105,7 @@ async function loadOneEventDetail(slug, { fetchImpl, storage, clock, freshMs, fo
   }
   await onBeforeFetch();
   try {
-    const fetchOnce = () => fetchEventPayload(slug, fetchImpl);
+    const fetchOnce = () => fetchEventPayload(id, fetchImpl);
     const payload = retryOpts ? await retry(fetchOnce, retryOpts) : await fetchOnce();
     const event = normalizeEvent(payload);
     writeEntry(storage, key, payload, clock());

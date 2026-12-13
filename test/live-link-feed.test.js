@@ -37,6 +37,10 @@ function manualTimers() {
     pending() {
       return scheduled.filter((s) => !s.ran && !s.cleared).length;
     },
+    /** Every resolve delay asked for so far, oldest first. */
+    delays() {
+      return scheduled.map((s) => s.ms);
+    },
     async tick() {
       const e = [...scheduled].reverse().find((s) => !s.ran && !s.cleared);
       if (!e) throw new Error('no pending timer to tick');
@@ -55,12 +59,14 @@ function fakeStorage(initial = {}) {
 }
 
 const userUrl = 'https://api.raidpal.com/rest/user/goproflowyo';
+const trainlyUserUrl = 'https://www.trainlybynbhd.com/api/v1/public/overlay/user/goproflowyo';
 const eventUrl = (slug) => `https://api.raidpal.com/rest/event/${slug}`;
 
 function routedFetch(routes, log = []) {
   return async (url) => {
     log.push(url);
     const respond = routes[url];
+    if (!respond && url.startsWith('https://www.trainlybynbhd.com/api/v1/public/overlay/user/')) return { ok: false, status: 404 };
     if (!respond) throw new Error(`network down: ${url}`);
     return respond();
   };
@@ -232,7 +238,7 @@ test('uponly: even a LIVE train resolves to the Upcoming card — never onSwitch
   // then the card's slot lookups — which fail soft here (unrouted) and leave
   // those rows on their departure times.
   assert.deepEqual(log, [
-    userUrl, eventUrl('luna-hao8'), eventUrl('trainwreck-lucky-13'), eventUrl('my-own-train'),
+    userUrl, trainlyUserUrl, eventUrl('luna-hao8'), eventUrl('trainwreck-lucky-13'), eventUrl('my-own-train'),
   ]);
 });
 
@@ -266,7 +272,7 @@ test('the Upcoming card learns when the streamer actually plays: cached lineups 
     calls.idles[0].upcoming.map((e) => e.mySlotAt?.toISOString() ?? null),
     ['2026-08-10T21:00:00.000Z', '2026-08-20T19:30:00.000Z'],
   );
-  assert.deepEqual(log, [userUrl], 'fresh lineup caches mean no per-event fetches');
+  assert.deepEqual(log, [userUrl, trainlyUserUrl], 'fresh lineup caches mean no per-event fetches');
 });
 
 test('a lineup the streamer is not on leaves mySlotAt absent — the row falls back to departure', async () => {
@@ -365,7 +371,7 @@ test('no live train and none within lead: onIdle with the upcoming list, no inne
   assert.deepEqual(calls.idles[0].upcoming.map((e) => e.slug), ['trainwreck-lucky-13', 'my-own-train']);
   // The only per-event traffic is the card's one-shot slot lookups (which
   // fail soft here, unrouted) — never a started lineup feed.
-  assert.deepEqual(log, [userUrl, eventUrl('trainwreck-lucky-13'), eventUrl('my-own-train')]);
+  assert.deepEqual(log, [userUrl, trainlyUserUrl, eventUrl('trainwreck-lucky-13'), eventUrl('my-own-train')]);
 });
 
 test('a train departing within the lead window takes the full render', async () => {
@@ -403,6 +409,7 @@ test('a user fetch failure falls back to the cached user payload — the promise
   const calls = { switches: [], errors: [] };
   let networkUp = true;
   const fetchImpl = async (url) => {
+    if (url === trainlyUserUrl) return { ok: false, status: 404 };
     if (url === userUrl) {
       if (!networkUp) throw new Error('network down');
       return okUser();
@@ -641,4 +648,92 @@ test('a profile zone Intl cannot read is handed on as null, never as a string th
   const { calls, feed } = harness({ query: '?user=goproflowyo', clockMs: BETWEEN, routes: { [userUrl]: bogus } });
   await feed.ready;
   assert.equal(calls.idles.at(-1).zone, null);
+});
+
+// Cross-provider integration: discovery, the streamer's own turn, pinned data
+// source, horizon annotations, and saved per-train looks must agree.
+import { TRAINLY_ID, makeTrainlyPayload } from './fixtures/trainly-payload.js';
+import { TRAINLY } from '../src/sources/index.js';
+const trainlyEventUrl = `https://www.trainlybynbhd.com/api/v1/public/overlay/event/${TRAINLY_ID}`;
+const trainlyKey = `trainly:${TRAINLY_ID}`;
+function boardingRoutes() {
+  const t = makeTrainlyPayload();
+  t.event.time_table.slice(0, 2).forEach(row => { row.broadcaster_display_name = 'GoProFlowYo'; });
+  const summary = { title: t.event.title, starttime: t.event.starttime, endtime: t.event.endtime,
+    raidpal_link: t.event.raidpal_link, api_link: trainlyEventUrl };
+  const later = { title: 'Next on RaidPal', starttime: '2026-10-25T20:00:00Z', endtime: '2026-10-25T23:00:00Z',
+    raidpal_link: 'https://raidpal.com/event/next', api_link: eventUrl('next') };
+  return {
+    [userUrl]: () => ({ ok: true, status: 200, text: async () => JSON.stringify(makeUserPayload({ events: [], events_joined: [later] })) }),
+    [trainlyUserUrl]: () => ({ ok: true, status: 200, json: async () => ({ source: 'trainly', user: {
+      display_name: 'GoProFlowYo', events: [], events_joined: [summary], timezone: null,
+    } }) }),
+    [trainlyEventUrl]: () => ({ ok: true, status: 200, json: async () => t }),
+    [eventUrl('next')]: () => ({ ok: true, status: 200, json: async () => makeEventPayload({
+      title: 'Next on RaidPal', starttime: later.starttime, endtime: later.endtime,
+      time_table: [slot(later.starttime, 'GoProFlowYo', 1), slot('2026-10-25T21:00:00Z', 'Next DJ', 2)],
+    }) }),
+  };
+}
+
+test('Live Link follows a Trainly turn, survives its user API outage, then switches to RaidPal with separate looks', async () => {
+  const routes = boardingRoutes();
+  const log = []; const storage = fakeStorage();
+  const map = encodeTrainMap({
+    [trainlyKey]: { overrides: { theme: 'neon' } },
+    next: { overrides: { theme: 'classic' } },
+  });
+  const { feed, calls, clock, timers } = harness({ query: `?user=goproflowyo&trains=${map}`,
+    clockMs: Date.parse('2026-10-24T20:15:00Z'), routes, log, storage });
+  await feed.ready;
+  assert.equal(calls.switches[0].slug, trainlyKey);
+  assert.equal(calls.switches[0].config.theme, 'synthwave');
+  assert.equal(calls.events[0].slots[0].booking, 'trainly:1');
+  assert.ok(storage.getItem(eventCacheKey(TRAINLY_ID, TRAINLY)));
+  assert.equal(storage.getItem(eventCacheKey(TRAINLY_ID)), null);
+  assert.ok(!log.some(url => url.includes('/rest/event/trainly')));
+  assert.equal(calls.horizons.at(-1).upcoming[0].source, 'raidpal');
+  const healthy = routes[trainlyUserUrl];
+  routes[trainlyUserUrl] = () => { throw new Error('offline'); };
+  await timers.tick();
+  assert.equal(calls.switches.length, 1, 'cached Trainly schedule keeps the current turn on screen');
+  assert.deepEqual(calls.idles, []);
+  assert.match(calls.errors.at(-1).message, /Trainly/);
+  routes[trainlyUserUrl] = healthy;
+  clock.ms = Date.parse('2026-10-25T20:15:00Z');
+  await timers.tick();
+  assert.equal(calls.switches.at(-1).slug, 'next');
+  assert.equal(calls.switches.at(-1).config.theme, 'classic');
+  assert.equal(calls.events.at(-1).title, 'Next on RaidPal');
+  feed.stop();
+});
+
+test('upcoming-only Live Link includes both providers and annotates the Trainly slot time', async () => {
+  const { feed, calls } = harness({ query: '?user=goproflowyo&uponly=1',
+    clockMs: Date.parse('2026-10-23T20:15:00Z'), routes: boardingRoutes() });
+  await feed.ready;
+  assert.deepEqual(calls.switches, []);
+  const list = calls.idles.at(-1).upcoming;
+  assert.deepEqual(list.map(t => t.slug), [trainlyKey, 'next']);
+  assert.equal(list[0].mySlotAt.toISOString(), '2026-10-24T20:00:00.000Z');
+  feed.stop();
+});
+
+test('one source down does not back off the Live Link polls that still reach the other', async () => {
+  // Trainly's user API is unreachable but RaidPal answers: the resolve cadence
+  // must stay at its base rate. Only when nothing answers does it back off.
+  const routes = { [userUrl]: okUser, [trainlyUserUrl]: () => { throw new Error('offline'); } };
+  const { feed, timers, calls } = harness({ query: '?user=goproflowyo', clockMs: BETWEEN, routes });
+  await feed.ready;
+  await timers.tick();
+  await timers.tick();
+  const partial = timers.delays();
+  assert.equal(new Set(partial).size, 1, `partial outage kept the base cadence: ${partial}`);
+  assert.match(calls.errors.at(-1).message, /Trainly/, 'the outage is still reported');
+  routes[userUrl] = () => { throw new Error('offline'); };
+  await timers.tick();
+  await timers.tick();
+  const all = timers.delays();
+  assert.ok(all.at(-1) > partial[0], `a total outage backs off: ${all}`);
+  feed.stop();
 });

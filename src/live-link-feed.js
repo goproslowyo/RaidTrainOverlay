@@ -14,7 +14,8 @@
  */
 
 import { MAX_BLOB_CHARS } from './blob-codec.js';
-import { fetchUserPayload, fetchEventPayload, normalizeUser, normalizeEvent } from './sources/raidpal.js';
+import { eventRefFromKey } from './sources/index.js';
+import { loadUserFeeds, sourceUserCacheKey } from './user-feed.js';
 import { startEventFeed, cacheKey as eventCacheKey } from './event-feed.js';
 import { nextPollDelayMs } from './backoff.js';
 import { decodeTrainMap, resolveLiveTrain, effectiveQuery, mySlot, myWindows } from './live-link.js';
@@ -27,8 +28,8 @@ const USER_CACHE_PREFIX = 'raidtrainoverlay.cache.user.v1.';
 export const DEFAULT_RESOLVE_MIN = 15;
 
 /** localStorage key for a login's last-good user payload (Overlay-side cache). */
-export function userCacheKey(login) {
-  return USER_CACHE_PREFIX + login.toLowerCase();
+export function userCacheKey(login, source) {
+  return sourceUserCacheKey(USER_CACHE_PREFIX, login, source);
 }
 
 // The Upcoming card re-reads a lineup this often at most (per slug); between
@@ -40,7 +41,8 @@ const SLOT_FETCH_PAUSE_MS = 400;
 
 /** Read the event-feed cache's `{ payload, savedAt }` for a slug, or null. */
 function readEventCache(storage, slug) {
-  const raw = storage.getItem(eventCacheKey(slug));
+  const { source, id } = eventRefFromKey(slug);
+  const raw = storage.getItem(eventCacheKey(id, source));
   if (raw == null) return null;
   try {
     const entry = JSON.parse(raw);
@@ -71,22 +73,23 @@ async function readLineups(trains, {
   const out = {};
   let fetched = false;
   for (const train of trains) {
+    const { source, id } = eventRefFromKey(train.slug);
     const cached = readEventCache(storage, train.slug);
     let payload = cached?.payload ?? null;
     const fresh = cached != null && clock() - cached.savedAt < SLOT_FRESH_MS;
     if (!fresh && !cacheOnly) {
       try {
         if (fetched) await new Promise((resolve) => setTimer(resolve, SLOT_FETCH_PAUSE_MS));
-        payload = await fetchEventPayload(train.slug, fetchImpl);
+        payload = await source.fetchEventPayload(id, fetchImpl);
         fetched = true;
-        storage.setItem(eventCacheKey(train.slug), JSON.stringify({ payload, savedAt: clock() }));
+        storage.setItem(eventCacheKey(id, source), JSON.stringify({ payload, savedAt: clock() }));
       } catch {
         // keep whatever the cache had (possibly null) — the caller falls back.
       }
     }
     if (payload == null) continue;
     try {
-      out[train.slug] = derive(normalizeEvent(payload));
+      out[train.slug] = derive(source.normalizeEvent(payload));
     } catch {
       // a malformed cached payload must not sink the card or the resolution
     }
@@ -132,18 +135,6 @@ export async function annotateMySlots(upcoming, names, deps) {
 /** The annotation fingerprint — two paints with the same signature are the same card. */
 const slotSignature = (list) => list.map((t) => +(t.mySlotAt ?? 0)).join(',');
 
-/** Read the cached user payload, or null. Never throws (event-feed discipline). */
-function readUserCache(storage, login) {
-  const raw = storage.getItem(userCacheKey(login));
-  if (raw == null) return null;
-  try {
-    const entry = JSON.parse(raw);
-    return entry?.payload ?? null;
-  } catch {
-    return null;
-  }
-}
-
 /**
  * Start the Live Link feed from the Overlay's raw query string (`baseQuery`
  * must contain `user=`). Returns `{ stop, ready }` like startEventFeed.
@@ -167,6 +158,7 @@ export function startLiveLinkFeed(baseQuery, deps) {
     onIdle = () => {},
     onHorizon = () => {},
     onError = () => {},
+    sources,
   } = deps;
 
   const baseConfig = parseConfig(baseQuery);
@@ -209,30 +201,27 @@ export function startLiveLinkFeed(baseQuery, deps) {
   }
 
   async function loadUser() {
-    try {
-      const payload = await fetchUserPayload(login, fetchImpl);
-      if (payload == null) return { notFound: true };
-      storage.setItem(userCacheKey(login), JSON.stringify({ payload, savedAt: clock() }));
-      consecutiveFailures = 0;
-      return { user: normalizeUser(payload) };
-    } catch (error) {
-      consecutiveFailures += 1;
-      const cached = readUserCache(storage, login);
-      if (cached == null) return { error };
-      return { user: normalizeUser(cached), error };
-    }
+    const result = await loadUserFeeds(login, {
+      fetchImpl, storage, clock, prefix: USER_CACHE_PREFIX, sources,
+    });
+    // Back off only when every source failed (cached lists may still render).
+    // One source down (Trainly, say) must not slow the polls that still reach
+    // the other one.
+    consecutiveFailures = result.allFailed ? consecutiveFailures + 1 : 0;
+    return result;
   }
 
   async function resolveTick() {
     const r = await loadUser();
+    if (stopped) return;
     if (r.error) onError(r.error);
     if (r.notFound) {
-      // A definitive 204 — the login isn't on RaidPal. Report once (a typo'd
+      // Both sources definitively found no public profile. Report once (a typo'd
       // Live Link should be findable in the console), idle empty, keep
       // checking: the account may appear.
       if (!notFoundReported) {
         notFoundReported = true;
-        onError(new Error(`RaidPal has no user "${login}" — the Live Link renders nothing.`));
+        onError(new Error(`No public RaidPal or Trainly profile found for "${login}" — the Live Link renders nothing.`));
       }
       stopInner();
       onIdle({ upcoming: [] });
@@ -302,9 +291,10 @@ export function startLiveLinkFeed(baseQuery, deps) {
           stopInner();
           activeSlug = train.slug;
           const config = parseConfig(effectiveQuery(baseQuery, map[train.slug]));
+          const { source, id } = eventRefFromKey(train.slug);
           onSwitch(train.slug, config);
-          innerFeed = startEventFeed(train.slug, config, {
-            fetchImpl, storage, clock, setTimer, clearTimer, rand, onEvent, onError,
+          innerFeed = startEventFeed(id, config, {
+            source, fetchImpl, storage, clock, setTimer, clearTimer, rand, onEvent, onError,
           });
           await innerFeed.ready;
         }

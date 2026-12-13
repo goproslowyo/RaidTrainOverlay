@@ -1,12 +1,12 @@
 /**
  * RaidPal source: owns all RaidPal I/O — the event fetch every source has, and
- * the user/profile fetch only RaidPal has (My Raid Trains, Live Link). Reading
+ * its user/profile fetch (My Raid Trains, Live Link). Reading
  * an event payload is shared with any source that speaks the same shape, so it
  * lives in event-wire. The single fetch lives here — the proxy swap point.
  */
-import { decodeEntities, normalizeEvent } from './event-wire.js';
+import { normalizeEvent, normalizeUser } from './event-wire.js';
 
-export { normalizeEvent };
+export { normalizeEvent, normalizeUser };
 
 const API_BASE = 'https://api.raidpal.com/rest/event/';
 const USER_API_BASE = 'https://api.raidpal.com/rest/user/';
@@ -91,54 +91,6 @@ export async function loadUser(login, { fetchImpl = globalThis.fetch.bind(global
   return payload == null ? null : normalizeUser(payload);
 }
 
-/** An Event summary's slug, from the api_link tail (event identity is slug-only). */
-function slugFromLinks(entry) {
-  const link = entry.api_link ?? entry.raidpal_link ?? '';
-  return link.slice(link.lastIndexOf('/') + 1) || null;
-}
-
-function normalizeEventSummary(entry, organiser) {
-  return {
-    slug: slugFromLinks(entry),
-    title: decodeEntities(entry.title),
-    starttime: new Date(entry.starttime),
-    endtime: new Date(entry.endtime),
-    raidpalLink: entry.raidpal_link,
-    apiLink: entry.api_link,
-    organiser,
-  };
-}
-
-/**
- * Wire payload { user: {...} } → normalized user. Pure.
- *
- * `events` merges the trains the user organises (`user.events` — a key that is
- * ABSENT entirely for non-organisers) with `events_joined`, deduped by
- * raidpal_link (organisers who take a slot in their own train appear in both
- * arrays, and no id field exists), sorted ascending by starttime — the API's
- * ordering is unguaranteed. Organised entries carry `organiser: true`.
- */
-export function normalizeUser(payload) {
-  const wire = payload?.user;
-  if (!wire) {
-    throw new Error('RaidPal payload has no user — unknown login or unexpected response shape');
-  }
-  const merged = new Map();
-  for (const entry of wire.events ?? []) {
-    merged.set(entry.raidpal_link, normalizeEventSummary(entry, true));
-  }
-  for (const entry of wire.events_joined ?? []) {
-    if (!merged.has(entry.raidpal_link)) merged.set(entry.raidpal_link, normalizeEventSummary(entry, false));
-  }
-  return {
-    displayName: decodeEntities(wire.display_name),
-    profileImage: wire.profile_image,
-    twitchUri: wire.twitch_uri,
-    timezone: wire.timezone,
-    events: [...merged.values()].sort((a, b) => a.starttime - b.starttime),
-  };
-}
-
 /** A RaidPal slug: lowercase/digit start, then lowercase/digit/hyphen. */
 const SLUG = /^[a-z0-9][a-z0-9-]*$/i;
 
@@ -173,5 +125,8 @@ export const RAIDPAL = {
   cachePrefix: 'raidtrainoverlay.cache.v2.',
   fetchEventPayload,
   normalizeEvent,
+  fetchUserPayload,
+  normalizeUser,
   extractId: extractSlug,
+  linkFor: (slug) => `https://raidpal.com/event/${encodeURIComponent(slug)}`,
 };

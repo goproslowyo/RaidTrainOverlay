@@ -2,8 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   FRESH_MS, userCacheKey, eventCacheKey,
-  loadMyRaidTrains, loadEventDetails, refreshEventDetail,
+  loadBoardingTrains, loadEventDetails, refreshEventDetail,
 } from '../src/my-raid-trains.js';
+import { RAIDPAL } from '../src/sources/index.js';
 import { makeUserPayload } from './fixtures/user-payload.js';
 import { makeEventPayload } from './fixtures/event-payload.js';
 
@@ -50,19 +51,21 @@ test('the default freshness window is ~6 hours', () => {
   assert.equal(FRESH_MS, 6 * HOUR);
 });
 
-// ---- loadMyRaidTrains ----
+// ---- loadBoardingTrains, RaidPal alone (the merge with Trainly is in boarding-trains.test.js) ----
 
-test('loadMyRaidTrains serves a fresh cache without touching the network', async () => {
+/** The RaidPal-only lookup these tests pin: the same semantics the merged one keeps per source. */
+const raidpalOnly = (login, deps) => loadBoardingTrains(login, { sources: [RAIDPAL], ...deps });
+
+test('the RaidPal lookup serves a fresh cache without touching the network', async () => {
   const storage = fakeStorage({
     [userCacheKey('goproflowyo')]: cacheEntry(makeUserPayload(), NOW - HOUR),
   });
   const log = [];
-  const r = await loadMyRaidTrains('goproflowyo', {
+  const r = await raidpalOnly('goproflowyo', {
     fetchImpl: routedFetch({}, log), storage, clock: () => NOW,
   });
   assert.equal(log.length, 0);
   assert.equal(r.fromCache, true);
-  assert.equal(r.fresh, true);
   assert.equal(r.user.displayName, 'GoProFlowYo');
 });
 
@@ -76,20 +79,19 @@ test('a cache hit reports NOTHING wrong — which is why the Live Link cannot tr
   const storage = fakeStorage({
     [userCacheKey('goproflowyo')]: cacheEntry(makeUserPayload(), NOW - HOUR),
   });
-  const r = await loadMyRaidTrains('goproflowyo', {
+  const r = await raidpalOnly('goproflowyo', {
     fetchImpl: routedFetch({}), storage, clock: () => NOW,
   });
   assert.equal(r.error, undefined, 'nothing signals a problem…');
-  assert.equal(r.notFound, undefined, '…and nothing signals an empty profile…');
-  assert.equal(r.fresh, true, '…and it even calls itself fresh');
+  assert.equal(r.notFound, false, '…and nothing signals an empty profile…');
   assert.equal(r.fromCache, true, 'only fromCache distinguishes it from a verified read');
 });
 
-test('loadMyRaidTrains fetches when the cache is stale, and re-caches at the injected clock', async () => {
+test('the RaidPal lookup fetches when the cache is stale, and re-caches at the injected clock', async () => {
   const storage = fakeStorage({
     [userCacheKey('goproflowyo')]: cacheEntry(makeUserPayload({ display_name: 'Old' }), NOW - 7 * HOUR),
   });
-  const r = await loadMyRaidTrains('goproflowyo', {
+  const r = await raidpalOnly('goproflowyo', {
     fetchImpl: routedFetch({ [userUrl('goproflowyo')]: okJson(makeUserPayload()) }),
     storage,
     clock: () => NOW,
@@ -100,12 +102,12 @@ test('loadMyRaidTrains fetches when the cache is stale, and re-caches at the inj
   assert.equal(entry.savedAt, NOW);
 });
 
-test('loadMyRaidTrains with force fetches even when the cache is fresh — the manual refresh', async () => {
+test('the RaidPal lookup with force fetches even when the cache is fresh — the manual refresh', async () => {
   const storage = fakeStorage({
     [userCacheKey('goproflowyo')]: cacheEntry(makeUserPayload({ display_name: 'Old' }), NOW),
   });
   const log = [];
-  const r = await loadMyRaidTrains('goproflowyo', {
+  const r = await raidpalOnly('goproflowyo', {
     fetchImpl: routedFetch({ [userUrl('goproflowyo')]: okJson(makeUserPayload()) }, log),
     storage,
     clock: () => NOW,
@@ -115,11 +117,11 @@ test('loadMyRaidTrains with force fetches even when the cache is fresh — the m
   assert.equal(r.user.displayName, 'GoProFlowYo');
 });
 
-test('loadMyRaidTrains falls back to the stale cache on a live failure — the list never blanks', async () => {
+test('the RaidPal lookup falls back to the stale cache on a live failure — the list never blanks', async () => {
   const storage = fakeStorage({
     [userCacheKey('goproflowyo')]: cacheEntry(makeUserPayload(), NOW - 30 * HOUR),
   });
-  const r = await loadMyRaidTrains('goproflowyo', {
+  const r = await raidpalOnly('goproflowyo', {
     fetchImpl: routedFetch({}), storage, clock: () => NOW, ...noWait,
   });
   assert.equal(r.fromCache, true);
@@ -127,32 +129,46 @@ test('loadMyRaidTrains falls back to the stale cache on a live failure — the l
   assert.equal(r.user.events.length, 3);
 });
 
-test('loadMyRaidTrains rethrows a live failure when there is no cache to fall back on', async () => {
-  await assert.rejects(
-    loadMyRaidTrains('goproflowyo', { fetchImpl: routedFetch({}), storage: fakeStorage(), clock: () => NOW, ...noWait }),
-    /network down/,
-  );
+test('the RaidPal lookup reports a live failure with no user when there is no cache to fall back on', async () => {
+  const r = await raidpalOnly('goproflowyo', { fetchImpl: routedFetch({}), storage: fakeStorage(), clock: () => NOW, ...noWait });
+  assert.equal(r.user, null);
+  assert.match(r.error.message, /RaidPal/);
+  assert.deepEqual(r.failedSources, ['RaidPal']);
+  assert.equal(r.notFound, false, 'a failure is not "no such profile"');
 });
 
-test('loadMyRaidTrains reports an unknown login as notFound, leaving any cache intact', async () => {
+test('a RaidPal 204 over a cached list serves that list as stale, and keeps the cache', async () => {
   // A 204 is a definitive answer, not a failure — but the undocumented API
-  // earns no trust: the last-good cache entry is kept, and the UI decides.
-  const storage = fakeStorage({
-    [userCacheKey('goproflowyo')]: cacheEntry(makeUserPayload(), NOW - 30 * HOUR),
-  });
-  const r = await loadMyRaidTrains('goproflowyo', {
+  // earns no trust: a streamer with trains must never be told they have no
+  // profile because one read went odd. The last-good list is served marked
+  // `stale: 'notfound'`, which readVerdict never treats as a Good read.
+  const entry = cacheEntry(makeUserPayload(), NOW - 30 * HOUR);
+  const storage = fakeStorage({ [userCacheKey('goproflowyo')]: entry });
+  const r = await raidpalOnly('goproflowyo', {
     fetchImpl: routedFetch({ [userUrl('goproflowyo')]: () => ({ ok: true, status: 204, text: async () => '' }) }),
     storage,
     clock: () => NOW,
   });
-  assert.equal(r.notFound, true);
-  assert.equal(r.user, null);
-  assert.ok(storage.getItem(userCacheKey('goproflowyo')));
+  assert.equal(r.notFound, false);
+  assert.equal(r.stale, 'notfound');
+  assert.equal(r.user.events.length, 3);
+  assert.equal(storage.getItem(userCacheKey('goproflowyo')), entry, 'the cache is left exactly as it was');
 });
 
-test('loadMyRaidTrains treats a corrupt cache entry as missing', async () => {
+test('a RaidPal 204 with nothing cached is a plain notFound', async () => {
+  const r = await raidpalOnly('nosuchuser', {
+    fetchImpl: routedFetch({ [userUrl('nosuchuser')]: () => ({ ok: true, status: 204, text: async () => '' }) }),
+    storage: fakeStorage(),
+    clock: () => NOW,
+  });
+  assert.equal(r.notFound, true);
+  assert.equal(r.user, null);
+  assert.equal(r.stale, undefined);
+});
+
+test('the RaidPal lookup treats a corrupt cache entry as missing', async () => {
   const storage = fakeStorage({ [userCacheKey('goproflowyo')]: '{not json' });
-  const r = await loadMyRaidTrains('goproflowyo', {
+  const r = await raidpalOnly('goproflowyo', {
     fetchImpl: routedFetch({ [userUrl('goproflowyo')]: okJson(makeUserPayload()) }),
     storage,
     clock: () => NOW,
@@ -288,7 +304,7 @@ function flakyFetch(failures, routes, log = []) {
   };
 }
 
-test('loadMyRaidTrains retries a flaky read and comes back VERIFIED, not cached', async () => {
+test('the RaidPal lookup retries a flaky read and comes back VERIFIED, not cached', async () => {
   // The point of #47. Before it, one bad response left `fromCache: true` with
   // an error, which readVerdict rejects — so the Live Link stopped pruning
   // (#39) and the store stopped cleaning up (#41) until the streamer noticed.
@@ -296,7 +312,7 @@ test('loadMyRaidTrains retries a flaky read and comes back VERIFIED, not cached'
     [userCacheKey('goproflowyo')]: cacheEntry(makeUserPayload(), NOW - 30 * HOUR),
   });
   const log = [];
-  const r = await loadMyRaidTrains('goproflowyo', {
+  const r = await raidpalOnly('goproflowyo', {
     fetchImpl: flakyFetch(2, { [userUrl('goproflowyo')]: okJson(makeUserPayload()) }, log),
     storage, clock: () => NOW, ...noWait,
   });
@@ -308,12 +324,12 @@ test('loadMyRaidTrains retries a flaky read and comes back VERIFIED, not cached'
   assert.equal(JSON.parse(storage.getItem(userCacheKey('goproflowyo'))).savedAt, NOW);
 });
 
-test('loadMyRaidTrains stops at the attempt ceiling — a real outage must not hang the Configurator', async () => {
+test('the RaidPal lookup stops at the attempt ceiling — a real outage must not hang the Configurator', async () => {
   const storage = fakeStorage({
     [userCacheKey('goproflowyo')]: cacheEntry(makeUserPayload(), NOW - 30 * HOUR),
   });
   const log = [];
-  const r = await loadMyRaidTrains('goproflowyo', {
+  const r = await raidpalOnly('goproflowyo', {
     fetchImpl: routedFetch({}, log), storage, clock: () => NOW, ...noWait,
   });
   assert.equal(log.length, 3); // RETRY_ATTEMPTS, then give up to the cache
@@ -321,9 +337,9 @@ test('loadMyRaidTrains stops at the attempt ceiling — a real outage must not h
   assert.ok(r.error);
 });
 
-test('loadMyRaidTrains does not retry a 204 — RaidPal answered', async () => {
+test('the RaidPal lookup does not retry a 204 — RaidPal answered', async () => {
   const log = [];
-  const r = await loadMyRaidTrains('nosuchuser', {
+  const r = await raidpalOnly('nosuchuser', {
     fetchImpl: routedFetch({ [userUrl('nosuchuser')]: () => ({ ok: true, status: 204, text: async () => '' }) }, log),
     storage: fakeStorage(), clock: () => NOW, ...noWait,
   });
@@ -343,22 +359,22 @@ test('a Cloudflare error page is retried and lands on the cache with an ERROR, n
     log.push(url);
     return { ok: true, status: 200, text: async () => '<!DOCTYPE html><title>Error 522</title>' };
   };
-  const r = await loadMyRaidTrains('goproflowyo', {
+  const r = await raidpalOnly('goproflowyo', {
     fetchImpl: cloudflare, storage, clock: () => NOW, ...noWait,
   });
   assert.equal(log.length, 3); // retried, not accepted as an answer
-  assert.equal(r.notFound, undefined);
+  assert.equal(r.notFound, false);
   assert.ok(r.error);
   assert.equal(r.fromCache, true);
   assert.equal(r.user.events.length, 3); // the list never blanks
 });
 
-test('loadMyRaidTrains never reaches the network on a fresh cache, retries or not', async () => {
+test('the RaidPal lookup never reaches the network on a fresh cache, retries or not', async () => {
   const storage = fakeStorage({
     [userCacheKey('goproflowyo')]: cacheEntry(makeUserPayload(), NOW - HOUR),
   });
   const log = [];
-  await loadMyRaidTrains('goproflowyo', { fetchImpl: routedFetch({}, log), storage, clock: () => NOW, ...noWait });
+  await raidpalOnly('goproflowyo', { fetchImpl: routedFetch({}, log), storage, clock: () => NOW, ...noWait });
   assert.equal(log.length, 0);
 });
 

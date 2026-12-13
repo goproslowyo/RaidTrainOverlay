@@ -5,9 +5,36 @@
  * shared reader does not know — `trainly_slot`, the booked slot each row was
  * split from. No sign-in; CORS `*`; 120 requests a minute per IP.
  */
-import { normalizeEvent } from './event-wire.js';
+import { normalizeEvent, normalizeUser } from './event-wire.js';
 
 const API_BASE = 'https://www.trainlybynbhd.com/api/v1/public/overlay/event/';
+const USER_API_BASE = 'https://www.trainlybynbhd.com/api/v1/public/overlay/user/';
+
+/** Public profiles only. A private/unknown profile is a definitive absence. */
+export async function fetchTrainlyUserPayload(login, fetchImpl = globalThis.fetch.bind(globalThis)) {
+  const response = await fetchImpl(USER_API_BASE + encodeURIComponent(login.trim().toLowerCase()));
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`Trainly could not refresh your trains (HTTP ${response.status}).`);
+  const payload = await response.json();
+  // A malformed response is a failed read, never evidence to prune settings.
+  if (!payload?.user || !Array.isArray(payload.user.events) || !Array.isArray(payload.user.events_joined)) {
+    throw new Error('Trainly answered with something we could not read.');
+  }
+  return payload;
+}
+
+/** Preserve the existing RaidPal wire reader, but give Trainly its own identities. */
+export function normalizeTrainlyUser(payload) {
+  const user = normalizeUser(payload);
+  user.events = user.events.map((event) => {
+    const id = trainlyId(event.slug);
+    if (!id || !Number.isFinite(+event.starttime) || !Number.isFinite(+event.endtime)) {
+      throw new Error('Trainly returned an invalid train summary.');
+    }
+    return { ...event, slug: `trainly:${id}`, source: 'trainly', id };
+  });
+  return user;
+}
 
 /** A Trainly train id: a UUID, the same as in a train link `/t/<id>`. */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -61,5 +88,10 @@ export const TRAINLY = {
   cachePrefix: 'raidtrainoverlay.cache.v2.trainly.',
   fetchEventPayload: fetchTrainlyPayload,
   normalizeEvent: normalizeTrainlyEvent,
+  fetchUserPayload: fetchTrainlyUserPayload,
+  normalizeUser: normalizeTrainlyUser,
   extractId: extractTrainlyId,
+  linkFor: (id) => `https://www.trainlybynbhd.com/t/${encodeURIComponent(id)}`,
+  // A 404 means unknown or private: the cached list must not outlive it.
+  clearsUserCacheOnAbsence: true,
 };
