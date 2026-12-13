@@ -1,7 +1,7 @@
 /**
  * my-raid-trains: the Configurator's data layer for the My Raid Trains view.
- * Wraps sources/raidpal's user + event fetches with a ~6h last-good cache and
- * fail-soft reads against the undocumented API: a failed read serves the stale
+ * Discovers RaidPal and Trainly profiles, with independent ~6h last-good caches
+ * and source-aware event reads: a failed read serves the stale
  * cache and reports the error — it is NEVER "you left the train" — and Event
  * detail fetches run one at a time with a pause, so a long train list doesn't
  * hammer RaidPal.
@@ -26,8 +26,10 @@
  * Refresh button, which does retry.
  */
 
-import { fetchUserPayload, fetchEventPayload, normalizeUser, normalizeEvent } from './sources/raidpal.js';
+import { fetchUserPayload, normalizeUser } from './sources/raidpal.js';
 import { retry, RETRY_ATTEMPTS } from './backoff.js';
+import { loadUserFeeds } from './user-feed.js';
+import { eventRefFromKey } from './sources/index.js';
 
 const CACHE_PREFIX = 'raidtrainoverlay.myraidtrains.v1.';
 
@@ -35,6 +37,14 @@ const CACHE_PREFIX = 'raidtrainoverlay.myraidtrains.v1.';
 export const FRESH_MS = 6 * 60 * 60_000;
 
 const DEFAULT_PAUSE_MS = 500;
+
+/** Now Boarding: discover public trains independently on both services. */
+export function loadBoardingTrains(login, deps) {
+  return loadUserFeeds(login, {
+    prefix: `${CACHE_PREFIX}user.`, freshMs: FRESH_MS,
+    retryOptions: { attempts: RETRY_ATTEMPTS }, ...deps,
+  });
+}
 
 /** localStorage key for a login's last-good user payload (lookup is case-insensitive). */
 export function userCacheKey(login) {
@@ -116,6 +126,8 @@ export async function loadMyRaidTrains(login, { fetchImpl, storage, clock = Date
  * note) and set for the manual per-Event Refresh.
  */
 async function loadOneEventDetail(slug, { fetchImpl, storage, clock, freshMs, force, onBeforeFetch = async () => {}, retryOpts = null }) {
+  const { source, id } = eventRefFromKey(slug);
+  const { fetchEventPayload, normalizeEvent } = source;
   const key = eventCacheKey(slug);
   if (!force) {
     const cached = readEntry(storage, key);
@@ -125,7 +137,7 @@ async function loadOneEventDetail(slug, { fetchImpl, storage, clock, freshMs, fo
   }
   await onBeforeFetch();
   try {
-    const fetchOnce = () => fetchEventPayload(slug, fetchImpl);
+    const fetchOnce = () => fetchEventPayload(id, fetchImpl);
     const payload = retryOpts ? await retry(fetchOnce, retryOpts) : await fetchOnce();
     const event = normalizeEvent(payload);
     writeEntry(storage, key, payload, clock());

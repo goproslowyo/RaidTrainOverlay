@@ -37,7 +37,7 @@ export default {
   'configurator.llCopy': 'Copiar Enlace en Directo',
   'configurator.llSub': 'Pega esta <b>única URL</b> en OBS una sola vez. Siempre muestra tu raid train <b>en directo</b> — o el siguiente — usando los ajustes guardados de cada tren.',
   'configurator.llUpcomingToggle': 'Mostrar una tarjeta de próximos trenes mientras no haya ninguno en directo',
-  'configurator.noTrains': 'No hay raid trains en directo ni próximos. Únete a uno en RaidPal y aparecerá aquí.',
+  'configurator.noTrains': 'No hay raid trains en directo ni próximos. Únete a uno en RaidPal / Trainly y aparecerá aquí.',
   'configurator.profileMenuHint': 'Un Perfil es simplemente un nombre de usuario de Twitch. Cada Perfil guarda sus propios raid trains, sus Configs de raid train y su Enlace en Directo.',
   'configurator.cfgLinkHint': 'Un enlace directo solo para este tren. Tu Enlace en Directo recoge estos ajustes automáticamente — este solo hace falta para una fuente fijada a este tren concreto.',
   'configurator.defaultPresetTitle': 'Las nuevas Configs de raid train y tu Enlace en Directo parten de este Preajuste',

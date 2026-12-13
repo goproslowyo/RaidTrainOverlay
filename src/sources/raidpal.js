@@ -1,6 +1,6 @@
 /**
  * RaidPal source: owns all RaidPal I/O — the event fetch every source has, and
- * the user/profile fetch only RaidPal has (My Raid Trains, Live Link). Reading
+ * its user/profile fetch (My Raid Trains, Live Link). Reading
  * an event payload is shared with any source that speaks the same shape, so it
  * lives in event-wire. The single fetch lives here — the proxy swap point.
  */
@@ -173,5 +173,7 @@ export const RAIDPAL = {
   cachePrefix: 'raidtrainoverlay.cache.v2.',
   fetchEventPayload,
   normalizeEvent,
+  fetchUserPayload,
+  normalizeUser,
   extractId: extractSlug,
 };

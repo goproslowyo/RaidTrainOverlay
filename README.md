@@ -17,8 +17,8 @@ stamp. Seventeen themes, from Classic Americana to 16-bit pixel art to a rainbow
 ## Quick start (OBS)
 
 1. **Open the [Configurator](https://goproslowyo.github.io/RaidTrainOverlay/configurator.html).**
-   Your first visit is a three-stop setup: your Twitch username (no sign-in — RaidPal's
-   public profile is read by name), how the train should look, and putting it on your
+   Your first visit is a three-stop setup: your Twitch username (no sign-in — public profiles on RaidPal
+   and Trainly are read by name), how the train should look, and putting it on your
    stream. Every visit after that is one page with a **Simple / Everything** switch —
    Simple is the five decisions that matter, Everything is the full app (My Raid Trains,
    Presets, per-train Configs, One-off links).
@@ -32,9 +32,14 @@ stamp. Seventeen themes, from Classic Americana to 16-bit pixel art to a rainbow
    canvas (e.g. 1920×1080). The overlay background is transparent, so it composites over
    your scene.
 
-Not your RaidPal account, or your train is on Trainly? **One-off link** takes any RaidPal or
-Trainly event link, or lets you type a lineup in by hand. (Your username, My Raid Trains and
-the Live Link read your RaidPal profile, so they only know about RaidPal trains.)
+Your Twitch username discovers public trains from **both RaidPal and Trainly**, including
+trains you organize and trains you have joined. Trainly lists confirmed slots on public trains;
+private profiles and unlisted trains are not exposed. No Trainly sign-in or API key is needed.
+Each card identifies its source. If a service is unavailable, its last saved list is used when
+available, the other service still works, and the page tells you the list may be incomplete.
+
+For someone else's train, **One-off link** takes any RaidPal or Trainly event link, or lets
+you type a lineup in by hand.
 
 Settings live in **Presets** — saved bundles of look and motion with no event attached. Each
 train's **Raid Train Config** points at a Preset and overrides only what differs, so one tweak
@@ -66,7 +71,7 @@ instead of `event`, plus its own params — all written by the Configurator:
 
 | Param | Meaning |
 |---|---|
-| `user` | Twitch login; the overlay resolves your live (or next) train from RaidPal at load. |
+| `user` | Twitch login; the overlay resolves your live (or next) train from RaidPal and Trainly at load. |
 | `trains` | Per-train settings blob (each train's saved differences from your base look). |
 | `upcoming` | Between trains, list what's coming up: `3` (next 3), `2w` (2 weeks), `1m`, `all`. Omitted = fully transparent between trains. |
 | `upstyle` | How much room the listing takes: `card` (default, three rows, pages through longer lists) or `ticker` (one line, scrolling the whole list on a loop). Independent of `mode` — this is the listing's shape, not the train's. |

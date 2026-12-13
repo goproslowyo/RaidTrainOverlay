@@ -907,7 +907,7 @@
     <button type="button" class="nav-item" data-nav="profile" data-i18n="configurator.navProfile">Profile settings</button>
     <hr>
     <button type="button" class="nav-item secondary" data-nav="oneoff" data-i18n="configurator.navOneOff">One-off link</button>
-    <div class="side-note" data-i18n="configurator.sideNote">Not your RaidPal account? Paste any event link, or build a lineup by hand — same as before.</div>
+    <div class="side-note" data-i18n="configurator.sideNote">Using a different Twitch username? Paste any event link, or build a lineup by hand.</div>
   </nav>
   <main id="main"></main>
 </div>
@@ -921,8 +921,7 @@
   import { decodeLineup } from './src/lineup-codec.js';
   import { instantToZonedWallClock, snapDuration } from './src/manual-lineup.js';
   import { parseStreamers, serializeStreamers, addStreamers, removeStreamer, listStreamers } from './src/streamers.js';
-  import { normalizeUser } from './src/sources/raidpal.js';
-  import { parseEventRef } from './src/sources/index.js';
+  import { parseEventRef, eventLinkFromKey, eventRefFromKey } from './src/sources/index.js';
   import { parseConfig, resolveZone } from './src/config.js';
   import { createPreviewFrame } from './src/preview-frame.js';
   import { resolveLocale, loadMessages, makeT } from './src/i18n/index.js';
@@ -941,7 +940,7 @@
   import {
     anchorStyle, cellThird, oneCellWidth, pageFadeMs,
   } from './src/upcoming-card.js';
-  import { loadMyRaidTrains, loadEventDetails, refreshEventDetail, userCacheKey } from './src/my-raid-trains.js';
+  import { loadBoardingTrains, loadEventDetails, refreshEventDetail } from './src/my-raid-trains.js';
   import { readVerdict, planCleanup } from './src/feed-verdict.js';
   import { buildLiveLink, baseSettings } from './src/live-link-url.js';
   import {
@@ -1174,7 +1173,7 @@
   /** The copyable Overlay URL pinned to ONE train. */
   function trainOverlayUrl(slug) {
     const { settings, spotlight } = trainSettings(slug);
-    const query = buildOverlayQuery({ ...settings, event: slug, spotlight: spotlight.join(',') });
+    const query = buildOverlayQuery({ ...settings, event: eventLinkFromKey(slug), spotlight: spotlight.join(',') });
     return `${OVERLAY_BASE}?${query}`;
   }
   /**
@@ -1232,39 +1231,20 @@
    * failed read serves the stale cache and says so — it is never "you left the
    * train".
    */
-  /** The last-good user record for a login, straight from my-raid-trains' cache, or null. */
-  function cachedUser(login) {
-    try {
-      const raw = localStorage.getItem(userCacheKey(login));
-      if (raw == null) return null;
-      const entry = JSON.parse(raw);
-      return entry?.payload ? normalizeUser(entry.payload) : null;
-    } catch {
-      return null;
-    }
-  }
-
   async function loadFeed({ force = false } = {}) {
     const login = me();
     if (!login) { state.feed = { status: 'idle', events: [], details: {}, error: null, login: null }; return; }
     state.feed = { status: 'loading', events: [], details: {}, error: null, login };
     renderMain();
     try {
-      const result = await loadMyRaidTrains(login, { fetchImpl: fetch.bind(window), storage: localStorage, force });
+      const result = await loadBoardingTrains(login, { fetchImpl: fetch.bind(window), storage: localStorage, force });
       if (me() !== login) return; // the Profile switched while we were away
       if (result.notFound) {
-        // "No such user" is a 204 — but the undocumented API also answers a bad
-        // moment (an HTML error page, a truncated body) with something that isn't
-        // `{ user: … }`, which reads here as the same thing. my-raid-trains keeps the
-        // last-good cache for exactly this reason, so serve it: a streamer with 13
-        // trains must never be told they have no profile because one read went odd.
-        const cached = cachedUser(login);
-        state.feed = cached
-          ? { ...state.feed, status: 'ready', events: cached.events, stale: 'notfound' }
-          : { ...state.feed, status: 'notfound' };
+        state.feed = { ...state.feed, status: 'notfound' };
         renderMain();
         return;
       }
+      if (!result.user) throw result.error;
       // `fromCache` rides along so the Live Link can tell a verified read from a
       // cache hit (#39). This is the ONLY assignment that sets it: loadFeed
       // rebuilds state.feed from scratch on entry, so a later `...state.feed`
@@ -1274,7 +1254,7 @@
       state.feed = {
         ...state.feed, status: 'ready', events: result.user.events,
         displayName: result.user.displayName,
-        error: result.error ?? null, fromCache: result.fromCache === true,
+        error: result.error ?? null, failedSources: result.failedSources, fromCache: result.fromCache === true,
       };
       cleanUpOrphans({ force });
       renderMain();
@@ -1583,7 +1563,7 @@
     const { live, upcoming, past } = classifyTrains(state.feed.events, now);
     const staleNote = state.feed.stale === 'notfound'
       ? t('configurator.staleNotFound', { login: `<b>${esc(me())}</b>` })
-      : state.feed.error ? t('configurator.staleError') : '';
+      : state.feed.error ? esc(state.feed.error.message) : '';
     const stale = staleNote
       ? `<div class="hint" style="margin:-6px 0 12px">${staleNote}
            <button type="button" class="btn sm" data-act="refresh-all" style="margin-left:6px">${te('configurator.tryAgain')}</button></div>`
@@ -2444,7 +2424,10 @@
       .map((e) => trainCardHtml(cardView(e, live.includes(e) ? 'live' : 'upcoming', now), t)).join('');
     const feedNote = state.feed.status === 'loading' ? `<div class="empty">${te('configurator.trainsLoading')}</div>`
       : state.feed.status === 'ready' && (live.length + upcoming.length) === 0 ? `<div class="empty">${te('configurator.noTrains')}</div>` : '';
-    return `<div class="split wide">
+    const discoveryNotice = state.feed.error
+      ? `<div class="hint" role="status">${esc(state.feed.error.message)}</div>`
+      : state.feed.status === 'notfound' ? `<div class="hint">${te('configurator.unknownUser')}</div>` : '';
+    return `${discoveryNotice}<div class="split wide">
       <div class="stack">
         <section class="card">
           <div class="eyebrow">${te('configurator.simpleLookTitle')}</div>
@@ -2524,6 +2507,7 @@
         </div>
         <div style="display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap">
           <span class="cap dim" style="display:inline-flex;align-items:center;gap:7px">${found}</span>
+          ${state.feed.error ? `<span class="meta-warn" role="status">${esc(state.feed.error.message)}</span>` : ''}
           <button type="button" class="btn primary" style="margin-left:auto" data-act="setup-next-1">${te('configurator.stop1Next')} →</button>
         </div>
       </section>
@@ -2847,7 +2831,7 @@
       paintCard(slug);
       const { settings, spotlight } = trainSettings(slug);
       previewCaption(settings);
-      preview?.render(buildOverlayQuery({ ...settings, event: slug, spotlight: spotlight.join(',') }), slug);
+      preview?.render(buildOverlayQuery({ ...settings, event: eventLinkFromKey(slug), spotlight: spotlight.join(',') }), slug);
     }
 
     settingsForm = mountSettingsForm({
@@ -3247,7 +3231,7 @@
       const detail = await refreshEventDetail(el.dataset.slug, { fetchImpl: fetch.bind(window), storage: localStorage });
       state.feed.details[detail.slug] = detail;
       paintCard(detail.slug);
-      toast(t(detail.error ? 'configurator.toastRefreshFailed' : 'configurator.toastRefreshed'));
+      toast(t(detail.error ? 'configurator.toastRefreshFailed' : 'configurator.toastRefreshed', { source: eventRefFromKey(detail.slug).source.label }));
       return;
     }
     if (act === 'copy-train-link') { copyText(trainOverlayUrl(el.dataset.slug), t('configurator.toastLinkCopied')); return; }

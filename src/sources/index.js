@@ -10,8 +10,8 @@
  *   normalizeEvent    — raw wire payload → normalized Event
  *   extractId         — user input (pasted link or bare id) → id, or null
  *
- * Only events go through here. RaidPal's user/profile endpoint (My Raid
- * Trains, Live Link) has no counterpart elsewhere, so it stays in raidpal.js.
+ * Both sources also expose fetchUserPayload and normalizeUser for public
+ * Twitch-username lookups. user-feed.js owns their independent caches.
  */
 import { RAIDPAL } from './raidpal.js';
 import { TRAINLY } from './trainly.js';
@@ -28,6 +28,24 @@ export const SOURCES = [TRAINLY, RAIDPAL];
 
 export function sourceByKey(key) {
   return SOURCES.find((source) => source.key === key) ?? null;
+}
+
+/** Persisted train identity: old RaidPal slugs stay unchanged. */
+export function eventRefFromKey(key) {
+  if (typeof key === 'string' && key.startsWith('trainly:')) {
+    const id = TRAINLY.extractId(key.slice('trainly:'.length));
+    if (!id) throw new Error('Invalid Trainly train identity');
+    return { source: TRAINLY, id };
+  }
+  return { source: RAIDPAL, id: key };
+}
+
+/** An unambiguous input for the pinned-link builder, including UUID RaidPal slugs. */
+export function eventLinkFromKey(key) {
+  const { source, id } = eventRefFromKey(key);
+  return source === TRAINLY
+    ? `https://www.trainlybynbhd.com/t/${encodeURIComponent(id)}`
+    : `https://raidpal.com/event/${encodeURIComponent(id)}`;
 }
 
 /** User input → `{ source, id }` for the first source that recognizes it, or null. */

@@ -11,7 +11,7 @@ A raid train: a scheduled sequence of streamers, fetched from an **Event source*
 _Avoid_: raid, show, party
 
 **Event source**:
-A service that serves an Event in RaidPal's `/rest/event` shape — RaidPal natively, Trainly by agreement with its owner. Each has its own Overlay param (`event=` for RaidPal, `trainly=` for Trainly), its own cache namespace, and its own module under `src/sources/`; the shape they share is read once, in `event-wire.js`. Only Events go through a source: the **Profile** lookup behind My Raid Trains and the **Live Link** is RaidPal's alone, so Trainly trains reach the Overlay only through a pinned or One-off link.
+A service that serves an Event in RaidPal's `/rest/event` shape — RaidPal natively, Trainly by agreement with its owner. Each has its own Overlay param (`event=` for RaidPal, `trainly=` for Trainly), its own cache namespace, and its own module under `src/sources/`; the shape they share is read once, in `event-wire.js`. Both sources also expose a public Twitch-username lookup. `user-feed.js` merges them for My Raid Trains and the Live Link, keeping independent caches and errors. The Trainly endpoint is `GET https://www.trainlybynbhd.com/api/v1/public/overlay/user/<twitchLogin>` (no authentication; cross-origin reads allowed); it returns organized public trains in `user.events` and confirmed public participation in `user.events_joined`. Existing RaidPal slugs stay unchanged; Trainly identities are `trainly:<uuid>` in profiles, train maps, and Configurator caches. Pinned links use `trainly=<uuid>` and event fetches route through the matching source.
 _Avoid_: provider, backend, integration
 
 **Slot**:
@@ -167,18 +167,18 @@ A Twitch login identity the Configurator acts as — just the username string, n
 _Avoid_: account, user (in code)
 
 **My Raid Trains**:
-The Configurator view that lists the Profile's RaidPal Events (joined and organized), fetched from the RaidPal user endpoint. Upcoming Events sorted by start; past Events greyed out and collapsed.
+The Configurator view that lists the Profile's public RaidPal and Trainly Events (joined and organized), fetched from both username endpoints. Upcoming Events sorted by start; past Events greyed out and collapsed.
 _Avoid_: my trains, my events, dashboard
 
 **Raid Train Config**:
-A per-Event saved settings record, keyed by the Event's slug and scoped to a Profile: a reference to a Preset plus per-Event overrides. Feeds the copied Overlay link for that Event.
+A per-Event saved settings record, keyed by the Event's source identity (legacy RaidPal slug or `trainly:<uuid>`) and scoped to a Profile: a reference to a Preset plus per-Event overrides. Feeds the copied Overlay link for that Event.
 _Avoid_: train setup, booking, override set (for the whole record)
 
 **Orphaned Config**:
 A Raid Train Config whose slug is absent from the Profile's current My Raid Trains feed — the Event ended, was deleted, or was renamed. The store cannot tell these apart, and does not need to: the Overlay resolves against that same feed, so none of the three can ever be selected again. The Live Link therefore drops an Orphaned Config, on the strict condition that the read was both *good* and a **Verified read** — a failed or stale read makes no train an orphan, and neither does a cached one.
 
 **Good read / Verified read** _(two different bars)_:
-A **good** read is one nothing is visibly wrong with: it completed, it returned a `{ user: … }` payload, and no stale cache was substituted for it. A **verified** read is a good read that also actually *reached RaidPal* on this attempt rather than being served from the ~6h cache.
+A **good** read is one nothing is visibly wrong with: it completed, it returned a `{ user: … }` payload, and no stale cache was substituted for it. A **verified** read is a good read that also actually *reached both sources* on this attempt rather than being served from either ~6h cache. A partial failure is never verified and cannot authorize pruning. A definitive Trainly 404 means no public profile and clears that source’s older cached list; network failures, malformed responses, and rate limits retain last-good data with an error. Each username read, including its body, has an eight-second timeout before retry/backoff.
 
 Neither bar moved in #49; what changed is which wire responses are allowed to *clear* them. **An empty body is an answer** — a 204, or any status carrying nothing, is RaidPal saying *no such login*. **A non-empty body that isn't a profile is a failure** — a Cloudflare backend-down page, a truncated response — and it is now thrown, so it retries (#47) and, if it keeps failing, serves the last-good list with "RaidPal didn't answer just now". Previously both read as "no such user", which is not a failure, so a downed RaidPal could tell a streamer with 13 trains that they had no profile *and* silently withhold the verified read that pruning and Cleanup depend on.
 
@@ -200,7 +200,7 @@ The stretch of an Event during which the streamer themselves is playing: their o
 _Avoid_: slot (a slot is RaidPal's row; a Turn may be several), shift, my window (the code's `myWindows` is the plural of this, not a second idea)
 
 **Live Link**:
-An Overlay URL keyed to a Profile's username rather than one Event: the Overlay resolves which Event to show from the RaidPal user endpoint, following the streamer's own **Turn** rather than whichever train happens to be running. Set once in OBS, never edited per train. Carries its settings — including any per-Event mappings — encoded in the URL itself; it never reads the Configurator's localStorage. `wholetrain=1` opts out, restoring the pre-Turn rule where any running train holds the **Stage** for its whole run.
+An Overlay URL keyed to a Profile's username rather than one Event: the Overlay resolves which Event to show from both public username endpoints, following the streamer's own **Turn** rather than whichever train happens to be running. Set once in OBS, never edited per train. Carries its settings — including any per-Event mappings — encoded in the URL itself; it never reads the Configurator's localStorage. `wholetrain=1` opts out, restoring the pre-Turn rule where any running train holds the **Stage** for its whole run.
 _Avoid_: magic URL (in code; fine in prose)
 
 **One-off link**:

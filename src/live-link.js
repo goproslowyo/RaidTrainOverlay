@@ -329,7 +329,7 @@ export function visibleUpcoming(trains, offset) {
 
 // A mapping entry may only tune settings — never re-point the Overlay at a
 // different Event source or a second mapping.
-const PROTECTED_PARAMS = ['user', 'trains', 'event', 'lineup'];
+const PROTECTED_PARAMS = ['user', 'trains', 'event', 'trainly', 'lineup'];
 
 /**
  * The resolved train's effective query: base query ⊕ the mapping entry's
