@@ -1,6 +1,9 @@
 /** Santa's Sleigh — a reindeer-led Christmas procession with gift portraits.
  * Self-contained SVG: no downloaded art, timers or theme-owned traversal.
- * Flight and twinkle use bounded CSS animation and respect reduced motion. */
+ * Flight and twinkle use bounded CSS animation and respect reduced motion.
+ * Glows are static stroke halos, not filters: every car sits inside the
+ * animated .ss-flight group, which Blink re-rasterizes each frame.
+ * Original SVG artwork by mrkoopz of Trainly (MIT). */
 import { esc, initials, fitAll, toVehicles, themeT, SVG_NS } from './shared-svg.js';
 
 const CAR = 242, ENGINE = 442, GAP = 14, HEIGHT = 294, FLOOR = 277;
@@ -23,8 +26,9 @@ export function ensureStyles(doc) {
     .rt-theme-sleigh .rt-car--current .ss-panel { fill: #b72d40; }
     .rt-theme-sleigh .rt-car--current .ss-name,
     .rt-theme-sleigh .rt-car--current .ss-time { fill: #fff4d8; }
-    .rt-theme-sleigh .rt-car--current .ss-body { stroke: #ff8b81; stroke-width: 2.5; filter: drop-shadow(0 0 4px #ff4058) drop-shadow(0 0 9px #e52b46aa); }
-    .rt-theme-sleigh .ss-now-sign { filter: drop-shadow(0 0 5px #ff4058aa); }
+    .rt-theme-sleigh .rt-car--current .ss-body { stroke: #ff8b81; stroke-width: 2.5; }
+    .rt-theme-sleigh .ss-halo { visibility: hidden; }
+    .rt-theme-sleigh .rt-car--current .ss-halo { visibility: visible; }
     .rt-stage--sleigh .rt-lead { background: #153e32; color: #fff4d8; border-color: #d9ad58; }
     @keyframes ss-flight { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
     @keyframes ss-twinkle { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
@@ -53,7 +57,7 @@ function currentMarker(L) {
   // The host moves this marker at handoff. The elf sits on the gift's right
   // corner, leaving the portrait and bow clear; no separate animation/timer.
   return `<g class="rt-pointer">
-    <g class="ss-now-sign"><rect x="80" y="8" width="82" height="23" rx="11" fill="#b72d40" stroke="#ff8b81"/>
+    <g class="ss-now-sign"><rect x="80" y="8" width="82" height="23" rx="11" fill="none" stroke="#ff4058" stroke-opacity=".3" stroke-width="8"/><rect x="80" y="8" width="82" height="23" rx="11" fill="#b72d40" stroke="#ff8b81"/>
       <text class="rt-fit ss-mono" data-maxw="64" x="121" y="24" text-anchor="middle" font-size="12" font-weight="700" fill="#fff4d8">${esc(L('overlay.now'))}</text>
       <path d="M117,31l4,6 4,-6" fill="#ed5b65"/>
     </g>
@@ -95,6 +99,7 @@ function coach(v, id, L) {
     <path d="M55,69Q61,61 77,64H164Q180,60 187,69" fill="none" stroke="#fff8e9" stroke-width="6" stroke-linecap="round"/>
     ${bow(121, 51)}
     <g class="ss-spot" fill="none" stroke="#fff7e1" stroke-width="3"><path d="M43,85v-20h17M182,65h17v20M43,163v20h17M182,183h17v-20"/></g>
+    <g class="ss-halo" fill="none" stroke-linejoin="round"><path d="M24,185H219V222Q219,250 190,250H55Q30,250 19,228L6,200Q0,187 7,179Q15,172 23,179L31,190" stroke="#e52b46" stroke-opacity=".18" stroke-width="18"/><path d="M24,185H219V222Q219,250 190,250H55Q30,250 19,228L6,200Q0,187 7,179Q15,172 23,179L31,190" stroke="#ff4058" stroke-opacity=".35" stroke-width="9"/></g>
     <path class="ss-body" d="M24,185H219V222Q219,250 190,250H55Q30,250 19,228L6,200Q0,187 7,179Q15,172 23,179L31,190" fill="#a32635" stroke="#e6bd6d" stroke-width="1.7"/>
     <path d="M30,191H215M34,243H189Q210,242 213,222" fill="none" stroke="#e77366" stroke-width="1.2"/>
     <rect class="ss-panel" x="35" y="194" width="173" height="54" rx="6" fill="#771d2a"/>

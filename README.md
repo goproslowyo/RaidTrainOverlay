@@ -7,7 +7,7 @@ GitHub Pages, no build step.
 The locomotive is the **organiser** — the conductor of the raid train; every booked slot is
 a coach with its broadcaster's avatar and name (the streamer who kicks things off rides the
 first coach), the **NOW** marker rides whoever's live, and departed slots get a **PLAYED**
-stamp. Nineteen themes, from Classic Americana to 16-bit pixel art to a rainbow Pride parade, monochrome Noir Express and Santa’s Sleigh.
+stamp. Nineteen themes, from Classic Americana to 16-bit pixel art to a rainbow Pride parade.
 
 **▶ [Open the app](https://goproslowyo.github.io/RaidTrainOverlay/)** &nbsp;·&nbsp;
 [Preview it](https://goproslowyo.github.io/RaidTrainOverlay/preview.html) &nbsp;·&nbsp;

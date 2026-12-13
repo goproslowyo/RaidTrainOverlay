@@ -78,6 +78,8 @@ test('shuffle never draws a pick-only Theme, which stays selectable', () => {
   // trainly-nightline is Trainly-branded: a streamer on Shuffle must never get it.
   assert.ok(PICK_ONLY_THEMES.includes('trainly-nightline'));
   assert.ok(!SHUFFLE_THEMES.includes('trainly-nightline'), 'shuffle must not draw trainly-nightline');
+  assert.ok(!SHUFFLE_THEMES.includes('sleigh'), 'shuffle must not draw the seasonal sleigh');
+  assert.ok(SHUFFLE_THEMES.includes('noir'), 'noir carries no branding and joins shuffle');
   assert.ok(THEME_KEYS.includes('trainly-nightline'), 'it must still be selectable by name');
   assert.deepEqual(SHUFFLE_THEMES, SHIPPED_THEMES.filter((k) => !PICK_ONLY_THEMES.includes(k)));
   assert.match(read('src/overlay-shell.js'), /makeShuffleBag\(SHUFFLE_THEMES\)/, 'the overlay must shuffle SHUFFLE_THEMES');

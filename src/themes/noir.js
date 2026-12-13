@@ -1,7 +1,8 @@
 /** Noir Express — a monochrome, Art Deco night train. All movement is owned
  * by the host, apart from the shared CSS wheel rotation. No timers/assets.
  * Grayscale is applied to portraits too; current and spotlight use shape,
- * weight and inverted type rather than introducing a colour accent. */
+ * weight and inverted type rather than introducing a colour accent.
+ * Original SVG artwork by mrkoopz of Trainly (MIT). */
 import { esc, initials, fitAll, toVehicles, themeT, SVG_NS } from './shared-svg.js';
 
 const CAR = 236, ENGINE = 294, GAP = 12, HEIGHT = 264, FLOOR = 260;
@@ -23,7 +24,6 @@ export function ensureStyles(doc) {
     .rt-theme-noir .rt-car--current .nx-panel { fill: #fff; }
     .rt-theme-noir .rt-car--current .nx-name,
     .rt-theme-noir .rt-car--current .nx-time { fill: #080808; }
-    .rt-stage--noir .rt-track { filter: grayscale(1); }
     .rt-stage--noir .rt-lead { color: #eee; background: #111; border-color: #777; border-radius: 0; font-family: "Courier New", monospace; }
   `;
   doc.head.appendChild(style);

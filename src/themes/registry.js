@@ -81,8 +81,9 @@ export const SHIPPED_THEMES = THEME_ROSTER.filter((key) => key !== 'starter');
 
 /** Themes a streamer must pick by name: selectable like any other, but never
  *  drawn by `theme=shuffle`. trainly-nightline carries Trainly's branding on its
- *  engine, so it only appears for a streamer who chose it. */
-export const PICK_ONLY_THEMES = ['trainly-nightline'];
+ *  engine, and sleigh is Christmas art that would be out of season most of the
+ *  year, so each only appears for a streamer who chose it. */
+export const PICK_ONLY_THEMES = ['trainly-nightline', 'sleigh'];
 
 /** What `theme=shuffle` cycles: the shipped roster minus the pick-only Themes. */
 export const SHUFFLE_THEMES = SHIPPED_THEMES.filter((key) => !PICK_ONLY_THEMES.includes(key));
