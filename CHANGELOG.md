@@ -6,6 +6,25 @@ All notable changes to RaidTrainOverlay are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-12
+
+### Added
+- Noir Express theme (`theme=noir`), contributed by mrkoopz of Trainly. A
+  black-and-white Art Deco night train. It is part of the shuffle rotation.
+- Santa's Sleigh theme (`theme=sleigh`), contributed by mrkoopz of Trainly.
+  Reindeer pull Santa's sleigh and a line of gift-wrapped cars. It is
+  Christmas art, so `theme=shuffle` never picks it; choose it by name.
+- My Raid Trains, setup and the Live Link now find your Trainly trains as well
+  as your RaidPal trains, using your Twitch username. Each train card shows
+  which site it came from.
+
+### Changed
+- If RaidPal or Trainly does not answer, the Configurator still shows the
+  trains it got from the other site and says which site did not answer. The
+  Live Link only slows its polling when both sites fail.
+- Cleanup never removes a train after a lookup where a site did not answer,
+  or where RaidPal returned no profile.
+
 ## [0.16.0] - 2026-12-04
 
 ### Added
@@ -738,7 +757,8 @@ for an OBS browser source. Static hosting on GitHub Pages, no build step.
 - A cache-first RaidPal client resilient to transient fetch failures, and a GitHub
   Pages landing page with a live deployed-commit stamp in the footer.
 
-[Unreleased]: https://github.com/goproslowyo/RaidTrainOverlay/compare/v0.16.0...HEAD
+[Unreleased]: https://github.com/goproslowyo/RaidTrainOverlay/compare/v0.17.0...HEAD
+[0.17.0]: https://github.com/goproslowyo/RaidTrainOverlay/releases/tag/v0.17.0
 [0.16.0]: https://github.com/goproslowyo/RaidTrainOverlay/releases/tag/v0.16.0
 [0.15.0]: https://github.com/goproslowyo/RaidTrainOverlay/releases/tag/v0.15.0
 [0.14.0]: https://github.com/goproslowyo/RaidTrainOverlay/releases/tag/v0.14.0
